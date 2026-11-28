@@ -52,7 +52,7 @@ The site loads nothing from other servers. Fonts, icons and styles ship with it:
 
 The layout links all three stylesheets on every page. Never link a CDN such as Google Fonts, cdnjs, jsDelivr, unpkg, the Tailwind CDN or an icon API. A file loaded from another server sends every visitor's IP address to that provider, and the privacy policy (`datenschutz.html`, section B.2) says the site does not do this. New fonts or icons go into `assets/` with their licence file, and into the "Website" table on both open-source licence pages.
 
-The one exception is the contact form and the call request, which send what the visitor typed to our own API at `api.anora-systems.com` when they submit it.
+The one exception is the contact form, the Enterprise request and the call request, which send what the visitor typed to our own API at `api.anora-systems.com` when they submit it.
 
 ## Clean URLs
 
@@ -85,7 +85,7 @@ node --test                                # Node 20+: call scheduler slots, con
 | `_tests/call-slots.test.js` | The call scheduler (`js/call-slots.js`) offers only valid times: weekdays 9:00 to 16:30 Berlin time without lunch, no public holidays, next-day bookings until 17:30, at most six weeks ahead, correct across the clock changes and in the visitor's time zone. |
 | `_tests/contact-api.test.js` | Sending the contact form and the call request (`js/contact-api.js`): the request the backend expects, the 20-second timeout, and the wait after a 429: the `Retry-After` header is read as whole seconds (anything else means no wait), the countdown ends on time, and one wait holds the send buttons of both forms. |
 
-The Python tests build the site into a temporary folder (`_tests/site_build.py`), so they always check what would be published. Folders starting with `_` are never published. The contact form and call request also have a manual check: after changing `js/contact-api.js`, `js/contact-form.js`, `js/call-scheduler.js` or the contact pages, open `/contact` and `/en/contact` in the preview server, open the scheduler, pick a time and step through the form. Sending only works from https://anora-systems.com, so a local copy always ends on the email fallback. To see the wait after a 429 locally, run `fetch = async () => new Response('', {status: 429, headers: {'Retry-After': '75'}})` in the browser console before sending: the send buttons count down from 1:15 and come back at zero.
+The Python tests build the site into a temporary folder (`_tests/site_build.py`), so they always check what would be published. Folders starting with `_` are never published. The contact form and call request also have a manual check: after changing `js/contact-api.js`, `js/contact-form.js`, `js/call-scheduler.js`, the contact pages or the Enterprise pages, open `/contact`, `/en/contact`, `/enterprise` and `/en/enterprise` in the preview server, open the scheduler, pick a time and step through the form. Sending only works from https://anora-systems.com, so a local copy always ends on the email fallback. To see the wait after a 429 locally, run `fetch = async () => new Response('', {status: 429, headers: {'Retry-After': '75'}})` in the browser console before sending: the send buttons count down from 1:15 and come back at zero.
 
 ## Publishing
 

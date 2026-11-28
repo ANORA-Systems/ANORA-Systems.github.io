@@ -1,8 +1,14 @@
-// Written contact form on the contact pages. The form (data-contact-form)
-// sends the message through js/contact-api.js, which the page loads first and
+// Written contact form on the contact pages (data-contact-form) and the
+// Enterprise request on the Enterprise pages (data-contact-form="enterprise").
+// The form sends through js/contact-api.js, which the page loads first and
 // which describes the endpoint and its answers. Texts the script generates
 // (subject, trailer labels, button labels) are picked from <html lang>; the
 // visitor-facing blocks (error, confirmations) are markup on the page.
+//
+// The two forms differ only in the subject and in how the mail reads. The
+// Enterprise request also checks two rules the browser cannot check on its
+// own: at least one way of using SpecScout is ticked, and the SpecScout
+// account's address is given unless "no account yet" is ticked.
 //
 // On any failure the form shows an error with a link that opens the visitor's
 // email program with the same message instead. When the hourly limit is used
@@ -26,6 +32,15 @@
             sending: 'Wird gesendet …',
             waiting: (time) => `Erneut senden in ${time}`,
             ready: 'Sie können Ihre Nachricht jetzt wieder senden.',
+            enterprise: {
+                subject: (name, company) => `Enterprise-Anfrage von ${name} (${company})`,
+                mailSubject: 'Enterprise-Anfrage über anora-systems.com',
+                labels: { company: 'Unternehmen', volume: 'Suchen pro Monat', use: 'Nutzung', account: 'SpecScout-Konto', categories: 'Produktkategorien', cadence: 'Einmalig oder laufend' },
+                noAccount: 'noch keins',
+                useMissing: 'Bitte kreuzen Sie mindestens eine Art der Nutzung an.',
+                accountMissing: 'Bitte geben Sie die E-Mail-Adresse Ihres SpecScout-Kontos an oder kreuzen Sie an, dass Sie noch keins haben.',
+                ready: 'Sie können Ihre Anfrage jetzt wieder senden.',
+            },
         },
         en: {
             subject: (name) => `Message from ${name}`,
@@ -37,6 +52,15 @@
             sending: 'Sending …',
             waiting: (time) => `Send again in ${time}`,
             ready: 'You can send your message again now.',
+            enterprise: {
+                subject: (name, company) => `Enterprise request from ${name} (${company})`,
+                mailSubject: 'Enterprise request via anora-systems.com',
+                labels: { company: 'Company', volume: 'Searches per month', use: 'Use', account: 'SpecScout account', categories: 'Product categories', cadence: 'One-off or ongoing' },
+                noAccount: 'none yet',
+                useMissing: 'Please tick at least one way you want to use SpecScout.',
+                accountMissing: 'Please enter the email address of your SpecScout account, or tick that you do not have one yet.',
+                ready: 'You can send your request again now.',
+            },
         },
     };
 
@@ -44,6 +68,7 @@
     if (!form) return;
 
     const t = TEXT[document.documentElement.lang.toLowerCase().startsWith('de') ? 'de' : 'en'];
+    const enterprise = form.dataset.contactForm === 'enterprise';
     const el = {
         submit: form.querySelector('[data-submit]'),
         error: form.querySelector('[data-error]'),
@@ -74,8 +99,41 @@
         return lines;
     }
 
+    // What the visitor picked, as they read it: the text of the chosen option
+    // or the labels of the ticked boxes, not the values behind them.
+    function choiceText(name) {
+        const field = form.elements[name];
+        if (!field) return '';
+        if (field instanceof HTMLSelectElement) return field.value ? field.selectedOptions[0].textContent.trim() : '';
+        const boxes = field instanceof RadioNodeList ? Array.from(field) : [field];
+        return boxes.filter((box) => box.checked).map((box) => box.labels[0].textContent.trim()).join(', ');
+    }
+
+    // The Enterprise request: what they need first, then their message and details.
+    function enterpriseLines(data) {
+        const e = t.enterprise;
+        const lines = [
+            `${e.labels.company}: ${data.company}`,
+            `${e.labels.volume}: ${choiceText('volume')}`,
+            `${e.labels.cadence}: ${choiceText('cadence')}`,
+            `${e.labels.use}: ${choiceText('use')}`,
+            // The address field is switched off (and so not sent) while "no account yet" is ticked.
+            `${e.labels.account}: ${data.no_account ? e.noAccount : data.account}`,
+        ];
+        // One category per line in the form; listed as such in the mail.
+        const categories = data.categories.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+        if (categories.length) lines.push(`${e.labels.categories}:`, ...categories.map((category) => `- ${category}`));
+        if (data.message) lines.push('', data.message);
+        lines.push('', '--', `${t.name}: ${data.name}`, `${t.email}: ${data.email}`);
+        return lines;
+    }
+
+    const bodyLines = enterprise ? enterpriseLines : messageLines;
+    const subject = (data) => (enterprise ? t.enterprise.subject(data.name, data.company) : t.subject(data.name));
+    const mailSubject = enterprise ? t.enterprise.mailSubject : t.mailSubject;
+
     function mailto(data) {
-        return `mailto:${EMAIL}?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(messageLines(data).join('\r\n'))}`;
+        return `mailto:${EMAIL}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(bodyLines(data).join('\r\n'))}`;
     }
 
     // kind: 'failed', 'busy' (limit used up, no time known) or 'wait' (limit
@@ -114,7 +172,7 @@
         done() {
             el.error.classList.add('hidden');
             // While a request of this form is still open, its result speaks next.
-            if (!sending) announce(el.live, t.ready);
+            if (!sending) announce(el.live, enterprise ? t.enterprise.ready : t.ready);
         },
     })];
 
@@ -135,8 +193,8 @@
         el.error.classList.add('hidden');
         setSending(true);
         const result = await send({
-            subject: t.subject(data.name),
-            message: messageLines(data).join('\n'),
+            subject: subject(data),
+            message: bodyLines(data).join('\n'),
             senderEmail: data.email,
             website: data.website,
         });
@@ -167,4 +225,35 @@
     const checkEmail = () => el.email.setCustomValidity(el.email.validity.typeMismatch ? t.invalidEmail : '');
     el.email.addEventListener('invalid', checkEmail);
     el.email.addEventListener('input', checkEmail);
+
+    if (!enterprise) return;
+
+    // At least one way of use: the message sits on the first box, where the
+    // browser shows it.
+    const uses = Array.from(form.querySelectorAll('[name="use"]'));
+    // "Not sure yet" (data-exclusive) and the actual ways of use exclude each
+    // other: ticking one side unticks the other.
+    uses.forEach((box) => box.addEventListener('change', () => {
+        if (!box.checked) return;
+        uses.forEach((other) => {
+            if (('exclusive' in other.dataset) !== ('exclusive' in box.dataset)) other.checked = false;
+        });
+    }));
+    const checkUse = () => uses[0].setCustomValidity(uses.some((box) => box.checked) ? '' : t.enterprise.useMissing);
+    uses.forEach((box) => box.addEventListener('change', checkUse));
+    checkUse();
+
+    // The account's address, unless "no account yet" is ticked. Ticking it
+    // switches the field off: a disabled field is neither checked nor sent,
+    // and what was typed comes back when the box is unticked.
+    const account = form.elements.account;
+    const noAccount = form.elements.no_account;
+    const checkAccount = () => {
+        account.disabled = noAccount.checked;
+        const { valueMissing, typeMismatch } = account.validity;
+        account.setCustomValidity(valueMissing ? t.enterprise.accountMissing : typeMismatch ? t.invalidEmail : '');
+    };
+    noAccount.addEventListener('change', checkAccount);
+    account.addEventListener('input', checkAccount);
+    checkAccount();
 })();

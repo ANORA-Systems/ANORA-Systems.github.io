@@ -16,6 +16,8 @@
 //   subject: "Call request from Jane Doe"
 //   message: "You've received a call request from Jane Doe.\n\nProposed times, ...\n- Wed 14 Oct 2026, 09:00 (03:00 their time)\n..."
 // "their time" appears only when the visitor's clock differs from ours.
+// A button's data-call-topic (the Enterprise pages: "Enterprise") is added
+// in brackets: "Call request (Enterprise) from Jane Doe".
 // On any failure the dialog offers to send the request by email instead, in
 // the visitor's words and page language (mailLines()). When the hourly limit
 // is used up and the backend says how long to wait, the send button stays off
@@ -154,6 +156,7 @@
 
     const triggers = document.querySelectorAll('[data-call-scheduler]');
     if (!triggers.length || typeof HTMLDialogElement !== 'function') return;
+    const topic = triggers[0].dataset.callTopic ? ` (${triggers[0].dataset.callTopic})` : '';
 
     const t = TEXT[document.documentElement.lang.toLowerCase().startsWith('de') ? 'de' : 'en'];
     const format = (options) => new Intl.DateTimeFormat(t.locale, options);
@@ -604,7 +607,7 @@
 
     // The request as our team reads it: who asked, when, their message, then their details.
     function teamLines(data) {
-        const lines = [`You've received a call request from ${data.name}.`, '', `Proposed times, ${OFFICE.duration} minutes each, in German time:`];
+        const lines = [`You've received a call request${topic} from ${data.name}.`, '', `Proposed times, ${OFFICE.duration} minutes each, in German time:`];
         picks.forEach((ts) => {
             let line = `- ${fmtTeamDay.format(ts)}, ${fmtTeamTime.format(ts)}`;
             if (!sameClockAsOffice) {
@@ -693,7 +696,7 @@
         el.error.classList.add('hidden');
         setSending(true);
         const result = await send({
-            subject: `Call request from ${data.name}`,
+            subject: `Call request${topic} from ${data.name}`,
             message: teamLines(data).join('\n'),
             senderEmail: data.email,
             website: data.website,
