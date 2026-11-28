@@ -275,7 +275,9 @@
         }
         input.addEventListener('focus', open);
         input.addEventListener('click', open);
-        input.addEventListener('input', open);
+        // Only while the visitor types here: a value filled in by a script (js/keep-fields.js
+        // after a language switch) must not open the list.
+        input.addEventListener('input', () => { if (document.activeElement === input) open(); });
         input.addEventListener('blur', close);
         input.addEventListener('keydown', (event) => {
             const isOpen = !list.classList.contains('hidden');
@@ -503,6 +505,14 @@
             },
         });
         form.addEventListener('input', showClear);
+        // A category typed or kept in the other language (js/keep-fields.js after a language
+        // switch) becomes this page's name for it once the examples are in.
+        ready.then(() => {
+            const typed = category.input.value.trim();
+            if (!typed || examples.some((example) => same(categoryOf(example), typed))) return;
+            const match = examples.find((example) => Object.values(example.category).some((name) => same(name, typed)));
+            if (match) category.input.value = categoryOf(match);
+        });
 
         const submit = el('button', look.submit);
         submit.type = 'submit';
