@@ -96,6 +96,40 @@ test('send: the limit counts characters as the backend does, an emoji once', asy
     assert.deepEqual(result, { status: 'sent' });
 });
 
+// Cut by UTF-16 units, a subject could end on half an emoji, which the
+// backend cannot mail. The Enterprise subject (name and company, 100 each)
+// can run past the limit.
+test('send: a long subject is cut by characters as the backend counts them, never inside an emoji', async () => {
+    const fill = 'x'.repeat(api.SUBJECT_MAX_LENGTH - 1);
+    const cases = [
+        // An emoji is one character to the backend but two UTF-16 units.
+        [fill + '\u{1F600}\u{1F600}', fill + '\u{1F600}'],
+        // A flag is two characters; with one place left it goes as a whole.
+        [fill + '\u{1F1E9}\u{1F1EA}', fill],
+        // So does a letter with a separate accent.
+        [fill + 'e\u0301', fill],
+    ];
+    for (const [subject, sent] of cases) {
+        const fetch = fakeFetch(204);
+        await withFetch(fetch, () => api.send({ ...message, subject }));
+        assert.equal(JSON.parse(fetch.calls[0].options.body).subject, sent, JSON.stringify(subject));
+    }
+});
+
+test('send: without Intl.Segmenter a long subject is cut at code points, never inside one', async () => {
+    const fill = 'x'.repeat(api.SUBJECT_MAX_LENGTH - 1);
+    const saved = Intl.Segmenter;
+    Intl.Segmenter = undefined;
+    try {
+        const fetch = fakeFetch(204);
+        // The flag loses its second half, but each code point stays whole.
+        await withFetch(fetch, () => api.send({ ...message, subject: fill + '\u{1F1E9}\u{1F1EA}\u{1F600}' }));
+        assert.equal(JSON.parse(fetch.calls[0].options.body).subject, fill + '\u{1F1E9}');
+    } finally {
+        Intl.Segmenter = saved;
+    }
+});
+
 test('send: posts the body the backend expects', async () => {
     const fetch = fakeFetch(204);
     const result = await withFetch(fetch, () => api.send({ ...message, subject: 'x'.repeat(250), website: undefined }));
