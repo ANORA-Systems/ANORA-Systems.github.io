@@ -17,6 +17,10 @@
 // shows its confirmation instead; its fields must not come back). A field the
 // page switched off is kept: what was typed into it comes back when it is
 // switched on again (the Enterprise account address under "no account yet").
+//
+// Under Node (_tests/keep-fields.test.js) it exports its functions instead of
+// wiring the page; they take the document to work on and tell fields apart
+// by tag name, so the test can hand them plain objects.
 (function () {
     'use strict';
 
@@ -32,13 +36,14 @@
         return isBox(field) ? `${field.name}=${field.value}` : field.name;
     }
 
-    function findField(key) {
-        const isField = (node) => node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement || node instanceof HTMLSelectElement;
+    const FIELD_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
+
+    function findField(doc, key) {
         if (key.startsWith('#')) {
-            const node = document.getElementById(key.slice(1));
-            return isField(node) ? node : null;
+            const node = doc.getElementById(key.slice(1));
+            return node && FIELD_TAGS.has(node.tagName) ? node : null;
         }
-        return Array.from(document.querySelectorAll('input, textarea, select'))
+        return Array.from(doc.querySelectorAll('input, textarea, select'))
             .find((node) => !node.id && keyOf(node) === key) || null;
     }
 
@@ -51,7 +56,7 @@
     // Whether the visitor changed the field from how the page loaded it.
     function changed(field) {
         if (isBox(field)) return field.checked !== field.defaultChecked;
-        if (field instanceof HTMLSelectElement) {
+        if (field.tagName === 'SELECT') {
             if (field.multiple) return Array.from(field.options).some((option) => option.selected !== option.defaultSelected);
             return field.selectedIndex !== startIndex(field);
         }
@@ -71,18 +76,19 @@
         return options.findIndex((option) => !option.matches(':disabled'));
     }
 
-    function collect() {
+    // The page's changed fields, by key: what the other page should get.
+    function collect(doc) {
         const fields = {};
-        document.querySelectorAll('input, textarea, select').forEach((field) => {
+        doc.querySelectorAll('input, textarea, select').forEach((field) => {
             if (!keepable(field) || !changed(field)) return;
             fields[keyOf(field)] = isBox(field) ? field.checked : field.value;
         });
         return fields;
     }
 
-    function restore(fields) {
+    function restore(doc, fields) {
         Object.keys(fields).forEach((key) => {
-            const field = findField(key);
+            const field = findField(doc, key);
             if (!field) return;
             if (isBox(field)) field.checked = Boolean(fields[key]);
             else field.value = String(fields[key]);
@@ -91,6 +97,11 @@
             field.dispatchEvent(new Event('input', { bubbles: true }));
             field.dispatchEvent(new Event('change', { bubbles: true }));
         });
+    }
+
+    if (typeof module === 'object' && module.exports) {
+        module.exports = { keyOf, keepable, changed, startIndex, collect, restore };
+        return;
     }
 
     // Arriving: take what the previous page left, if it was meant for this page.
@@ -103,7 +114,7 @@
         }
         window.name = '';
         if (kept && kept.to === location.pathname && kept.fields) {
-            restore(kept.fields);
+            restore(document, kept.fields);
             if (kept.scroll > 0) requestAnimationFrame(() => window.scrollTo(0, kept.scroll));
         }
     }
@@ -115,7 +126,7 @@
         if (!link || event.defaultPrevented || event.button !== 0) return;
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         if (link.origin !== location.origin) return;
-        const fields = collect();
+        const fields = collect(document);
         if (!Object.keys(fields).length) return;
         window.name = PREFIX + JSON.stringify({ to: link.pathname, scroll: window.scrollY, fields });
     });
