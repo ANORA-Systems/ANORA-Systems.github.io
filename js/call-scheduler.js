@@ -16,8 +16,10 @@
 //   subject: "Call request from Jane Doe"
 //   message: "You've received a call request from Jane Doe.\n\nProposed times, ...\n- Wed 14 Oct 2026, 09:00 (03:00 their time)\n..."
 // "their time" appears only when the visitor's clock differs from ours.
-// A button's data-call-topic (the Enterprise pages: "Enterprise") is added
-// in brackets: "Call request (Enterprise) from Jane Doe".
+// The data-call-topic of the button that opened the dialog (the Enterprise
+// pages: "Enterprise") is added to every form of the request: in brackets
+// to the team's ("Call request (Enterprise) from Jane Doe") and in front of
+// the email fallback's subject ("Enterprise call request (20 minutes)").
 // On any failure the dialog offers to send the request by email instead, in
 // the visitor's words and page language (mailLines()). When the hourly limit
 // is used up and the backend says how long to wait, the send button stays off
@@ -88,7 +90,7 @@
             mailTitle: 'Fast geschafft',
             mailText: 'Ihr E-Mail-Programm öffnet sich mit Ihrer Anfrage. Senden Sie die E-Mail ab, dann bestätigen wir einen Ihrer Termine.',
             mailNote: 'Falls sich nichts öffnet, schreiben Sie uns an info@anora-systems.com.',
-            mailSubject: 'Gesprächsanfrage (20 Minuten)',
+            mailSubject: (topic) => `${topic ? `${topic}-` : ''}Gesprächsanfrage (20 Minuten)`,
             teamLanguage: 'German',
             mailIntro: ['Hallo Anora-Team,', '', 'ich möchte ein 20-minütiges Gespräch zu SpecScout vereinbaren. Diese Termine passen mir:', ''],
             mailOffice: (time) => `(${time} Uhr deutscher Zeit)`,
@@ -148,7 +150,7 @@
             mailTitle: 'Almost done',
             mailText: 'Your email program opens with your request. Send the email and we will confirm one of your times.',
             mailNote: 'If nothing opens, write to us at info@anora-systems.com.',
-            mailSubject: 'Call request (20 minutes)',
+            mailSubject: (topic) => `${topic ? `${topic} call` : 'Call'} request (20 minutes)`,
             teamLanguage: 'English',
             mailIntro: ['Hello Anora team,', '', "I'd like to book a 20-minute call about SpecScout. These times suit me:", ''],
             mailOffice: (time) => `(${time} German time)`,
@@ -158,7 +160,10 @@
 
     const triggers = document.querySelectorAll('[data-call-scheduler]');
     if (!triggers.length || typeof HTMLDialogElement !== 'function') return;
-    const topic = triggers[0].dataset.callTopic ? ` (${triggers[0].dataset.callTopic})` : '';
+    // The topic of the button that opened the dialog, set in open().
+    let topic = '';
+    // " (Enterprise)" after "call request" in the team's subject and first line.
+    const topicNote = () => (topic ? ` (${topic})` : '');
 
     const t = TEXT[document.documentElement.lang.toLowerCase().startsWith('de') ? 'de' : 'en'];
     const format = (options) => new Intl.DateTimeFormat(t.locale, options);
@@ -582,6 +587,7 @@
 
     function open(trigger) {
         opener = trigger;
+        topic = trigger.dataset.callTopic || '';
         if (step === 3) reset();
         refreshSlots();
         showStep(picks.length || step === 1 ? step : 1);
@@ -609,7 +615,7 @@
 
     // The request as our team reads it: who asked, when, their message, then their details.
     function teamLines(data) {
-        const lines = [`You've received a call request${topic} from ${data.name}.`, '', `Proposed times, ${OFFICE.duration} minutes each, in German time:`];
+        const lines = [`You've received a call request${topicNote()} from ${data.name}.`, '', `Proposed times, ${OFFICE.duration} minutes each, in German time:`];
         picks.forEach((ts) => {
             let line = `- ${fmtTeamDay.format(ts)}, ${fmtTeamTime.format(ts)}`;
             if (!sameClockAsOffice) {
@@ -648,7 +654,7 @@
     }
 
     function mailto(data) {
-        return `mailto:${EMAIL}?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(mailLines(data).join('\r\n'))}`;
+        return `mailto:${EMAIL}?subject=${encodeURIComponent(t.mailSubject(topic))}&body=${encodeURIComponent(mailLines(data).join('\r\n'))}`;
     }
 
     function finish(byMail, data) {
@@ -698,7 +704,7 @@
         el.error.classList.add('hidden');
         setSending(true);
         const result = await send({
-            subject: `Call request${topic} from ${data.name}`,
+            subject: `Call request${topicNote()} from ${data.name}`,
             message: teamLines(data).join('\n'),
             senderEmail: data.email,
             website: data.website,
