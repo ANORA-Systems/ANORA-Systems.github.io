@@ -130,6 +130,13 @@ test('send: without Intl.Segmenter a long subject is cut at code points, never i
     }
 });
 
+test('characters: the over-limit count in both languages', () => {
+    assert.equal(api.characters(1, 'en'), '1 character');
+    assert.equal(api.characters(12, 'en'), '12 characters');
+    assert.equal(api.characters(1, 'de'), '1 Zeichen');
+    assert.equal(api.characters(12, 'de'), '12 Zeichen');
+});
+
 test('send: posts the body the backend expects', async () => {
     const fetch = fakeFetch(204);
     const result = await withFetch(fetch, () => api.send({ ...message, subject: 'x'.repeat(250), website: undefined }));

@@ -203,6 +203,13 @@
         return { stop, refresh() { if (waiting()) render(waitLeft); } };
     }
 
+    // "1 character", "12 characters" or "12 Zeichen": how far a message is over
+    // the limit, for the 'tooLong' texts of both forms. lang: 'de' or 'en'.
+    function characters(n, lang) {
+        if (lang === 'de') return `${n} Zeichen`;
+        return n === 1 ? '1 character' : `${n} characters`;
+    }
+
     // Keeps a "send by email" link's mailto in step with the form: build()
     // returns the href from what the form holds now. Rebuilt on every way to
     // reach the link (hover for the status bar, focus, press including the
@@ -223,7 +230,7 @@
         setTimeout(() => { node.textContent = text; }, 50);
     }
 
-    const api = { ENDPOINT, SUBJECT_MAX_LENGTH, MESSAGE_MAX_LENGTH, retryAfterSeconds, clock, send, countdown, waiting, startWait, onWait, holdButton, announce, keepMailtoCurrent };
+    const api = { ENDPOINT, SUBJECT_MAX_LENGTH, MESSAGE_MAX_LENGTH, retryAfterSeconds, clock, characters, send, countdown, waiting, startWait, onWait, holdButton, announce, keepMailtoCurrent };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.AnoraContactApi = api;
 })(typeof window !== 'undefined' ? window : globalThis);

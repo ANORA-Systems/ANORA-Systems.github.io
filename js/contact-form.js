@@ -21,7 +21,7 @@
 
     const EMAIL = 'info@anora-systems.com';
     if (!window.AnoraContactApi) return;
-    const { send, waiting, startWait, onWait, holdButton, announce, keepMailtoCurrent } = window.AnoraContactApi;
+    const { send, characters, waiting, startWait, onWait, holdButton, announce, keepMailtoCurrent } = window.AnoraContactApi;
 
     const TEXT = {
         de: {
@@ -31,7 +31,6 @@
             email: 'E-Mail',
             labels: { company: 'Unternehmen', shop: 'Shopsystem', catalog: 'Katalogumfang' },
             invalidEmail: 'Ungültige E-Mail-Adresse',
-            characters: (n) => `${n} Zeichen`,
             sending: 'Wird gesendet …',
             waiting: (time) => `Erneut senden in ${time}`,
             ready: 'Sie können Ihre Nachricht jetzt wieder senden.',
@@ -52,7 +51,6 @@
             email: 'Email',
             labels: { company: 'Company', shop: 'Shop system', catalog: 'Catalog size' },
             invalidEmail: 'Invalid email',
-            characters: (n) => (n === 1 ? '1 character' : `${n} characters`),
             sending: 'Sending …',
             waiting: (time) => `Send again in ${time}`,
             ready: 'You can send your message again now.',
@@ -71,7 +69,8 @@
     const form = document.querySelector('[data-contact-form]');
     if (!form) return;
 
-    const t = TEXT[document.documentElement.lang.toLowerCase().startsWith('de') ? 'de' : 'en'];
+    const lang = document.documentElement.lang.toLowerCase().startsWith('de') ? 'de' : 'en';
+    const t = TEXT[lang];
     const enterprise = form.dataset.contactForm === 'enterprise';
     const el = {
         submit: form.querySelector('[data-submit]'),
@@ -144,8 +143,11 @@
     // used up, the button counts down) or 'tooLong' (the mail would be longer
     // than the backend takes by `over` characters, shown in its [data-over]).
     // Every form page carries a text for each kind (_tests/test_build.py).
+    // Only the Enterprise form can reach 'tooLong' today: the contact form's
+    // field limits keep its mail below the backend's. Kept for both, so a
+    // longer field or a lower backend limit still gets a clear message.
     function showError(kind, over) {
-        if (kind === 'tooLong') form.querySelector('[data-error-text="tooLong"] [data-over]').textContent = t.characters(over);
+        if (kind === 'tooLong') form.querySelector('[data-error-text="tooLong"] [data-over]').textContent = characters(over, lang);
         el.errorTexts.forEach((node) => {
             node.classList.toggle('hidden', node.dataset.errorText !== kind);
         });
