@@ -9,49 +9,44 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
     <main>
 
     <header class="bg-anoraBlue text-white">
-        <div class="mx-auto flex max-w-[75rem] flex-col gap-10 px-4 py-16 sm:px-6 md:pb-[72px] md:pt-[88px]">
-            <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-14">
-                <div class="flex min-w-0 flex-col gap-5">
-                    <p class="text-[13px] font-semibold uppercase tracking-[0.12em] text-anoraTeal">Benchmark</p>
-                    <h1 class="text-4xl font-extrabold leading-[1.1] tracking-tight md:text-[46px]">Same quality as manual research. In minutes, not hours.</h1>
-                    <p class="max-w-[680px] text-lg leading-relaxed text-onBlue md:text-[19px]">We measured SpecScout on {{ bench.products }} current products from {{ bench.categories }} categories and compared every single spec with manual research that was itself AI-assisted: each spec came with an AI suggestion and matching source pages.</p>
-                </div>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div class="flex flex-col gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] p-6">
-                        <p class="text-[32px] font-extrabold leading-none tracking-tight tabular-nums">{{ bench.found_ss }}</p>
-                        <p class="mb-3.5 text-[15px] text-onBlue">of documented specs found</p>
-                        <p class="mt-auto border-t border-white/15 pt-3 text-sm tabular-nums text-onBlueMuted">Manual research: <span class="text-white">{{ bench.found_man }}</span></p>
-                    </div>
-                    <div class="flex flex-col gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] p-6">
-                        <p class="text-[32px] font-extrabold leading-none tracking-tight tabular-nums">{{ bench.wrong_ss }}</p>
-                        <p class="mb-3.5 text-[15px] text-onBlue">of answers completely wrong</p>
-                        <p class="mt-auto border-t border-white/15 pt-3 text-sm tabular-nums text-onBlueMuted">Manual research: <span class="text-white">{{ bench.wrong_man }}</span></p>
-                    </div>
-                    <div class="flex flex-col gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] p-6">
-                        <p class="text-[32px] font-extrabold leading-none tracking-tight tabular-nums">{{ bench.seconds }} s<sup class="text-[15px] text-anoraTeal">*</sup></p>
-                        <p class="mb-3.5 text-[15px] text-onBlue">per product</p>
-                        <p class="mt-auto border-t border-white/15 pt-3 text-sm tabular-nums text-onBlueMuted">Manual research: <span class="text-white">~{{ bench.manual_minutes }} min</span></p>
-                    </div>
-                    <div class="flex flex-col gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] p-6">
-                        <p class="text-[32px] font-extrabold leading-none tracking-tight tabular-nums">~{{ bench.ss_100_minutes }} min<sup class="text-[15px] text-anoraTeal">**</sup></p>
-                        <p class="mb-3.5 text-[15px] text-onBlue">for 100 products</p>
-                        <p class="mt-auto border-t border-white/15 pt-3 text-sm tabular-nums text-onBlueMuted">Manual research: <span class="text-white">~{{ bench.manual_100_hours }} h</span></p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-1 text-[13px] leading-normal text-onBlueMuted">
-                <p>* Time to check critical or uncertain values not included.</p>
-                <p>** With parallel research of {{ bench.parallel }} products at a time, for example using <a href="{{ bench.batch_url }}" class="text-anoraTeal underline-offset-2 hover:text-white hover:underline">batch search</a>. Time to check critical or uncertain values not included.</p>
-            </div>
-
-            <div class="flex flex-col items-start gap-1.5 text-sm text-onBlue">
-                <p>Measured {{ bench.measured }}</p>
-                <p>{{ bench.slots }} specs</p>
-                <a href="#raw-data" class="inline-flex items-center gap-1.5 font-semibold text-anoraTeal transition hover:text-white"><i data-lucide="file-text" class="h-4 w-4"></i>Raw data as CSV</a>
-            </div>
+        <div class="mx-auto flex max-w-[75rem] flex-col items-center gap-5 px-4 py-16 text-center sm:px-6 md:pb-[88px] md:pt-24">
+            <p class="text-[13px] font-semibold uppercase tracking-[0.12em] text-anoraTeal">Benchmark</p>
+            <h1 class="max-w-[960px] text-4xl font-extrabold leading-[1.1] tracking-tight md:text-[50px]">Same quality as manual research. In minutes, not hours.</h1>
+            <p class="max-w-[760px] text-lg leading-relaxed text-onBlue md:text-[19px]">We measured SpecScout on {{ bench.products }} current products from {{ bench.categories }} categories and compared every single spec with manual research that was itself AI-assisted: each spec came with an AI suggestion and matching source pages.</p>
+            <p class="mt-1.5 text-sm text-onBlue">Measured {{ bench.measured }}</p>
         </div>
     </header>
+
+    <section class="border-b border-gray-200 bg-white" aria-label="Results at a glance">
+        <div class="mx-auto flex max-w-[75rem] flex-col gap-6 px-4 pb-9 pt-11 sm:px-6">
+            <div class="grid grid-cols-2 gap-y-6 lg:grid-cols-4 lg:divide-x lg:divide-gray-200">
+                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.found_ss }}</p>
+                    <p class="text-sm text-gray-700">of documented specs found</p>
+                    <p class="text-[13px] tabular-nums text-gray-500">Manual research: {{ bench.found_man }}</p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.wrong_ss }}</p>
+                    <p class="text-sm text-gray-700">of answers completely wrong</p>
+                    <p class="text-[13px] tabular-nums text-gray-500">Manual research: {{ bench.wrong_man }}</p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.seconds }} s<sup class="text-[15px] text-anoraTealHover">*</sup></p>
+                    <p class="text-sm text-gray-700">per product</p>
+                    <p class="text-[13px] tabular-nums text-gray-500">Manual research: ~{{ bench.manual_minutes }} min</p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">~{{ bench.ss_100_minutes }} min<sup class="text-[15px] text-anoraTealHover">**</sup></p>
+                    <p class="text-sm text-gray-700">for 100 products</p>
+                    <p class="text-[13px] tabular-nums text-gray-500">Manual research: ~{{ bench.manual_100_hours }} h</p>
+                </div>
+            </div>
+            <div class="flex flex-col items-center gap-1 text-center text-xs leading-normal text-gray-500">
+                <p>* Time to check critical or uncertain values not included.</p>
+                <p>** With parallel research of {{ bench.parallel }} products at a time, for example using <a href="{{ bench.batch_url }}" class="font-medium text-anoraTealHover hover:underline">batch search</a>. Time to check critical or uncertain values not included.</p>
+            </div>
+        </div>
+    </section>
 
     <section class="bg-white py-14 md:py-20">
         <div class="mx-auto flex max-w-[75rem] flex-col gap-7 px-4 sm:px-6">
@@ -263,13 +258,14 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Computers and screens</th><td>Desktop PCs, laptops, monitors, TVs</td></tr>
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Smartphones, tablets and wearables</th><td>Smartphones, tablets, smartwatches</td></tr>
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Audio</th><td>Wireless earbuds, Bluetooth speakers</td></tr>
-                            <tr><th scope="row" class="font-semibold text-anoraBlue">Cameras</th><td>Action cameras, mirrorless cameras</td></tr>
+                            <tr><th scope="row" class="font-semibold text-anoraBlue">Cameras</th><td>Action cameras, mirrorless cameras*</td></tr>
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Home and garden</th><td>Espresso machines, refrigerators, robot vacuums, robot lawnmowers, cordless drills</td></tr>
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Outdoor and sport</th><td>Backpacks, sleeping bags, tents, running shoes</td></tr>
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Mobility</th><td>Bicycles, cars</td></tr>
                         </tbody>
                     </table>
                 </div>
+                <p class="text-[13px] leading-normal text-gray-500">* For confidentiality reasons, we do not show the brands, models, values or sources of the two mirrorless cameras. They are left out of the raw data entirely. They count in all results.</p>
             </div>
 
             <div class="grid grid-cols-1 gap-x-12 gap-y-9 lg:grid-cols-2">
@@ -298,7 +294,7 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
             <div id="raw-data" class="flex scroll-mt-20 flex-wrap items-center justify-between gap-5 rounded-xl border border-gray-200 bg-white p-7">
                 <div class="flex min-w-0 max-w-3xl flex-col gap-1.5">
                     <h3 class="text-xl font-bold text-anoraBlue">Raw data</h3>
-                    <p class="text-[15px] leading-relaxed text-gray-700">All {{ bench.specs }} specs with the reference value, SpecScout's values, confidence and sources, the manual research's value, and the grade of both. Two products in it are anonymised.</p>
+                    <p class="text-[15px] leading-relaxed text-gray-700">All {{ bench.csv_specs }} specs of {{ bench.csv_products }} products with the reference value, SpecScout's values, confidence and sources, the manual research's value, and the grade of both. The two mirrorless cameras are left out of it for confidentiality reasons; the numbers on this page include them.</p>
                 </div>
                 <a href="{{ root }}downloads/specscout-benchmark.csv" download class="inline-flex items-center gap-2 rounded-brand border border-anoraTeal bg-white px-5 py-3 text-[15px] font-semibold text-anoraTealHover transition hover:bg-anoraTeal/10"><i data-lucide="file-text" class="h-[18px] w-[18px]"></i>Download the CSV</a>
             </div>

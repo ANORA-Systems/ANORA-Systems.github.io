@@ -9,49 +9,44 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
     <main>
 
     <header class="bg-anoraBlue text-white">
-        <div class="mx-auto flex max-w-[75rem] flex-col gap-10 px-4 py-16 sm:px-6 md:pb-[72px] md:pt-[88px]">
-            <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-14">
-                <div class="flex min-w-0 flex-col gap-5">
-                    <p class="text-[13px] font-semibold uppercase tracking-[0.12em] text-anoraTeal">Benchmark</p>
-                    <h1 class="text-4xl font-extrabold leading-[1.1] tracking-tight md:text-[46px]">Gleiche Qualität wie manuelle Recherche. In Minuten statt Stunden.</h1>
-                    <p class="max-w-[680px] text-lg leading-relaxed text-onBlue md:text-[19px]">Wir haben SpecScout an {{ bench.products }} aktuellen Produkten aus {{ bench.categories }} Kategorien gemessen und jede einzelne Spezifikation mit einer KI-assistierten manuellen Recherche verglichen: Zu jeder Spezifikation gab es einen KI-Vorschlag und passende Quellseiten.</p>
-                </div>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div class="flex flex-col gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] p-6">
-                        <p class="text-[32px] font-extrabold leading-none tracking-tight tabular-nums">{{ bench.found_ss }}</p>
-                        <p class="mb-3.5 text-[15px] text-onBlue">der dokumentierten Spezifikationen gefunden</p>
-                        <p class="mt-auto border-t border-white/15 pt-3 text-sm tabular-nums text-onBlueMuted">Manuelle Recherche: <span class="text-white">{{ bench.found_man }}</span></p>
-                    </div>
-                    <div class="flex flex-col gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] p-6">
-                        <p class="text-[32px] font-extrabold leading-none tracking-tight tabular-nums">{{ bench.wrong_ss }}</p>
-                        <p class="mb-3.5 text-[15px] text-onBlue">der Antworten komplett falsch</p>
-                        <p class="mt-auto border-t border-white/15 pt-3 text-sm tabular-nums text-onBlueMuted">Manuelle Recherche: <span class="text-white">{{ bench.wrong_man }}</span></p>
-                    </div>
-                    <div class="flex flex-col gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] p-6">
-                        <p class="text-[32px] font-extrabold leading-none tracking-tight tabular-nums">{{ bench.seconds }} s<sup class="text-[15px] text-anoraTeal">*</sup></p>
-                        <p class="mb-3.5 text-[15px] text-onBlue">pro Produkt</p>
-                        <p class="mt-auto border-t border-white/15 pt-3 text-sm tabular-nums text-onBlueMuted">Manuelle Recherche: <span class="text-white">~{{ bench.manual_minutes }} min</span></p>
-                    </div>
-                    <div class="flex flex-col gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] p-6">
-                        <p class="text-[32px] font-extrabold leading-none tracking-tight tabular-nums">~{{ bench.ss_100_minutes }} min<sup class="text-[15px] text-anoraTeal">**</sup></p>
-                        <p class="mb-3.5 text-[15px] text-onBlue">für 100 Produkte</p>
-                        <p class="mt-auto border-t border-white/15 pt-3 text-sm tabular-nums text-onBlueMuted">Manuelle Recherche: <span class="text-white">~{{ bench.manual_100_hours }} h</span></p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-1 text-[13px] leading-normal text-onBlueMuted">
-                <p>* Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
-                <p>** Bei paralleler Recherche mit {{ bench.parallel }} Produkten gleichzeitig, z. B. mithilfe der <a href="{{ bench.batch_url }}" class="text-anoraTeal underline-offset-2 hover:text-white hover:underline">Batch-Suche</a>. Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
-            </div>
-
-            <div class="flex flex-col items-start gap-1.5 text-sm text-onBlue">
-                <p>Messung vom {{ bench.measured }}</p>
-                <p>{{ bench.slots }} Spezifikationen</p>
-                <a href="#rohdaten" class="inline-flex items-center gap-1.5 font-semibold text-anoraTeal transition hover:text-white"><i data-lucide="file-text" class="h-4 w-4"></i>Rohdaten als CSV</a>
-            </div>
+        <div class="mx-auto flex max-w-[75rem] flex-col items-center gap-5 px-4 py-16 text-center sm:px-6 md:pb-[88px] md:pt-24">
+            <p class="text-[13px] font-semibold uppercase tracking-[0.12em] text-anoraTeal">Benchmark</p>
+            <h1 class="max-w-[960px] text-4xl font-extrabold leading-[1.1] tracking-tight md:text-[50px]">Gleiche Qualität wie manuelle Recherche. In Minuten statt Stunden.</h1>
+            <p class="max-w-[760px] text-lg leading-relaxed text-onBlue md:text-[19px]">Wir haben SpecScout an {{ bench.products }} aktuellen Produkten aus {{ bench.categories }} Kategorien gemessen und jede einzelne Spezifikation mit einer KI-assistierten manuellen Recherche verglichen: Zu jeder Spezifikation gab es einen KI-Vorschlag und passende Quellseiten.</p>
+            <p class="mt-1.5 text-sm text-onBlue">Messung vom {{ bench.measured }}</p>
         </div>
     </header>
+
+    <section class="border-b border-gray-200 bg-white" aria-label="Ergebnisse auf einen Blick">
+        <div class="mx-auto flex max-w-[75rem] flex-col gap-6 px-4 pb-9 pt-11 sm:px-6">
+            <div class="grid grid-cols-2 gap-y-6 lg:grid-cols-4 lg:divide-x lg:divide-gray-200">
+                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.found_ss }}</p>
+                    <p class="text-sm text-gray-700">der dokumentierten Spezifikationen gefunden</p>
+                    <p class="text-[13px] tabular-nums text-gray-500">Manuelle Recherche: {{ bench.found_man }}</p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.wrong_ss }}</p>
+                    <p class="text-sm text-gray-700">der Antworten vollständig falsch</p>
+                    <p class="text-[13px] tabular-nums text-gray-500">Manuelle Recherche: {{ bench.wrong_man }}</p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.seconds }} s<sup class="text-[15px] text-anoraTealHover">*</sup></p>
+                    <p class="text-sm text-gray-700">pro Produkt</p>
+                    <p class="text-[13px] tabular-nums text-gray-500">Manuelle Recherche: ~{{ bench.manual_minutes }} min</p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">~{{ bench.ss_100_minutes }} min<sup class="text-[15px] text-anoraTealHover">**</sup></p>
+                    <p class="text-sm text-gray-700">für 100 Produkte</p>
+                    <p class="text-[13px] tabular-nums text-gray-500">Manuelle Recherche: ~{{ bench.manual_100_hours }} h</p>
+                </div>
+            </div>
+            <div class="flex flex-col items-center gap-1 text-center text-xs leading-normal text-gray-500">
+                <p>* Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
+                <p>** Bei paralleler Recherche mit {{ bench.parallel }} Produkten gleichzeitig, z. B. mithilfe der <a href="{{ bench.batch_url }}" class="font-medium text-anoraTealHover hover:underline">Batch-Suche</a>. Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
+            </div>
+        </div>
+    </section>
 
     <section class="bg-white py-14 md:py-20">
         <div class="mx-auto flex max-w-[75rem] flex-col gap-7 px-4 sm:px-6">
@@ -65,7 +60,7 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                     <tbody>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Gefunden<span class="sm">Von den öffentlich dokumentierten Spezifikationen: Anteil, bei dem die Antwort den richtigen Wert enthält</span></th><td class="v ss{{# if bench.found.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.found.ss }}</td><td class="v{{# if bench.found.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.found.man }}</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Richtig, wenn geantwortet wird<span class="sm">Anteil der Antworten mit genau den richtigen Werten, nicht mehr und nicht weniger</span></th><td class="v ss{{# if bench.precision.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.precision.ss }}</td><td class="v{{# if bench.precision.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.precision.man }}</td></tr>
-                        <tr><th scope="row" class="font-semibold text-anoraBlue">Komplett falsch<span class="sm">Anteil der Antworten, in denen kein einziger richtiger Wert steckt</span></th><td class="v ss{{# if bench.all_wrong.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.all_wrong.ss }}</td><td class="v{{# if bench.all_wrong.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.all_wrong.man }}</td></tr>
+                        <tr><th scope="row" class="font-semibold text-anoraBlue">Vollständig falsch<span class="sm">Anteil der Antworten, in denen kein einziger richtiger Wert steckt</span></th><td class="v ss{{# if bench.all_wrong.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.all_wrong.ss }}</td><td class="v{{# if bench.all_wrong.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.all_wrong.man }}</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Exakt wie die Referenz<span class="sm">Der strengste Maßstab: alle Werte und keine zusätzlichen, gemessen an den endgültigen Definitionen. „Trifft nicht auf das Produkt zu“ und „nicht dokumentiert“ zählen mit, wenn sie mit der Referenz übereinstimmen</span></th><td class="v ss{{# if bench.exact.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.exact.ss }}</td><td class="v{{# if bench.exact.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.exact.man }}</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Zeit pro Produkt</th><td class="v ss font-bold text-anoraBlue">{{ bench.seconds }} s*</td><td class="v">~{{ bench.manual_minutes }} min</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Zeit für 100 Produkte</th><td class="v ss font-bold text-anoraBlue">~{{ bench.ss_100_minutes }} min**</td><td class="v">~{{ bench.manual_100_hours }} h</td></tr>
@@ -263,13 +258,14 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Computer und Bildschirme</th><td>Desktop-PCs, Laptops, Monitore, Fernseher</td></tr>
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Smartphones, Tablets und Wearables</th><td>Smartphones, Tablets, Smartwatches</td></tr>
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Audio</th><td>In-Ear-Kopfhörer, Bluetooth-Lautsprecher</td></tr>
-                            <tr><th scope="row" class="font-semibold text-anoraBlue">Kameras</th><td>Action-Kameras, Systemkameras</td></tr>
+                            <tr><th scope="row" class="font-semibold text-anoraBlue">Kameras</th><td>Action-Kameras, Systemkameras*</td></tr>
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Haushalt und Garten</th><td>Espressomaschinen, Kühlschränke, Saugroboter, Mähroboter, Akkuschrauber</td></tr>
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Outdoor und Sport</th><td>Rucksäcke, Schlafsäcke, Zelte, Laufschuhe</td></tr>
                             <tr><th scope="row" class="font-semibold text-anoraBlue">Mobilität</th><td>Fahrräder, Autos</td></tr>
                         </tbody>
                     </table>
                 </div>
+                <p class="text-[13px] leading-normal text-gray-500">* Zu den beiden Systemkameras zeigen wir aus Vertraulichkeitsgründen weder Marken und Modelle noch Werte und Quellen. In den Rohdaten fehlen sie ganz. In allen Ergebnissen zählen sie mit.</p>
             </div>
 
             <div class="grid grid-cols-1 gap-x-12 gap-y-9 lg:grid-cols-2">
@@ -298,7 +294,7 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
             <div id="rohdaten" class="flex scroll-mt-20 flex-wrap items-center justify-between gap-5 rounded-xl border border-gray-200 bg-white p-7">
                 <div class="flex min-w-0 max-w-3xl flex-col gap-1.5">
                     <h3 class="text-xl font-bold text-anoraBlue">Rohdaten</h3>
-                    <p class="text-[15px] leading-relaxed text-gray-700">Alle {{ bench.specs }} Spezifikationen mit Referenzwert, SpecScout-Werten, Konfidenz und Quellen, dem Wert der manuellen Recherche und der Bewertung beider. Zwei Produkte sind darin anonymisiert. Die Datei ist auf Englisch.</p>
+                    <p class="text-[15px] leading-relaxed text-gray-700">Alle {{ bench.csv_specs }} Spezifikationen von {{ bench.csv_products }} Produkten mit Referenzwert, SpecScout-Werten, Konfidenz und Quellen, dem Wert der manuellen Recherche und der Bewertung beider. Die beiden Systemkameras fehlen darin aus Vertraulichkeitsgründen, in den Zahlen auf dieser Seite sind sie enthalten. Die Datei ist auf Englisch.</p>
                 </div>
                 <a href="{{ root }}downloads/specscout-benchmark.csv" download class="inline-flex items-center gap-2 rounded-brand border border-anoraTeal bg-white px-5 py-3 text-[15px] font-semibold text-anoraTealHover transition hover:bg-anoraTeal/10"><i data-lucide="file-text" class="h-[18px] w-[18px]"></i>CSV herunterladen</a>
             </div>

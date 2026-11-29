@@ -10,9 +10,9 @@ The export folder comes from `_tools/export_benchmark.py`, run inside the SpecSc
   them per language;
 - `downloads/specscout-benchmark.csv`: one row per spec of the test set with the reference,
   SpecScout's values, confidence and sources, the first manual answer and the grade of both.
-  The products of `ANONYMISED_CATEGORIES` appear as "Camera A", "Camera B" with their grades
-  and confidence only: brand, values and sources are withheld, as values such as a battery
-  model would name the maker (a customer's products, never named on the site).
+  The products of `CSV_EXCLUDED_CATEGORIES` are left out of it completely (a customer's
+  products, never shown on the site; until 29 Nov 2026 they appeared anonymised); the page's
+  numbers still count them.
 
 The comparison with manual research uses the specs both answered ("two-way": every spec
 with a first manual answer). Confidence bands, AUROC and the calibration error come from
@@ -55,8 +55,9 @@ FACTS = {
     "recheck_cases": 59,
 }
 
-# A customer's products: in the results, but anonymised in the CSV.
-ANONYMISED_CATEGORIES = {"Fullframe Mirrorless Camera Body"}
+# A customer's products: counted in the page's numbers, but left out of the CSV completely
+# (decided 29 Nov 2026; before, they appeared there anonymised as "Camera A/B").
+CSV_EXCLUDED_CATEGORIES = {"Fullframe Mirrorless Camera Body"}
 
 FOUND = {"correct", "extra_values", "missing_values"}
 RETURNED_AGAINST_VALUE = FOUND | {"partial_overlap", "no_overlap"}
@@ -253,6 +254,10 @@ def page_data(run: dict, slots: dict, rows: list[dict], times: dict, dataset: di
             "kinds": {kind: sum(row["spec_kind"] == kind for row in rows) for kind in KINDS},
             "states": {state: sum(row["final_state"] == state for row in rows) for state in STATES},
         },
+        "csv": {
+            "products": sum(case["category_name"] not in CSV_EXCLUDED_CATEGORIES for case in cases.values()),
+            "specs": sum(cases[row["slot_key"].split("::")[0]]["category_name"] not in CSV_EXCLUDED_CATEGORIES for row in rows),
+        },
         "compare": {"slots": len(two_way), "products": len(products), **compare(two_way)},
         "kinds": [{"kind": kind, **compare([row for row in two_way if row["spec_kind"] == kind])} for kind in KINDS],
         "options": {
@@ -302,10 +307,6 @@ def csv_text(slots: dict, rows: list[dict], dataset: dict) -> str:
     cases = {case["benchmark_case_id"]: case for case in dataset["cases"]}
     golden = {(label["benchmark_case_id"], label["spec_name"].strip().lower()): label for label in dataset["golden"]}
     by_key = {row["slot_key"]: row for row in rows}
-    anonymous = {}
-    for case in sorted(cases.values(), key=lambda case: case["benchmark_index"]):
-        if case["category_name"] in ANONYMISED_CATEGORIES:
-            anonymous[case["benchmark_case_id"]] = f"Camera {chr(ord('A') + len(anonymous))}"
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow([
@@ -314,34 +315,32 @@ def csv_text(slots: dict, rows: list[dict], dataset: dict) -> str:
         "SpecScout values", "SpecScout units", "SpecScout confidence", "SpecScout sources", "SpecScout grade",
         "manual research value", "manual research grade",
     ])
-    ordered = sorted(slots["slots"], key=lambda slot: (cases[slot["benchmark_case_id"]]["benchmark_index"], slot["spec_name"].lower()))
+    kept = [slot for slot in slots["slots"] if cases[slot["benchmark_case_id"]]["category_name"] not in CSV_EXCLUDED_CATEGORIES]
+    ordered = sorted(kept, key=lambda slot: (cases[slot["benchmark_case_id"]]["benchmark_index"], slot["spec_name"].lower()))
     for slot in ordered:
         case_id = slot["benchmark_case_id"]
         case = cases[case_id]
         key = f"{case_id}::{slot['spec_name'].strip().lower()}"
         row = by_key[key]
         label = golden[(case_id, slot["spec_name"].strip().lower())]
-        hidden = case_id in anonymous
         values = slot["returned_values"]
-        # Values such as a battery model name the maker: anonymised products keep only their grades.
-        hide = (lambda text: "(withheld)" if text else "") if hidden else (lambda text: text)  # noqa: E731
         writer.writerow([
-            anonymous.get(case_id, case["product_name"]),
-            "" if hidden else case["brand"],
+            case["product_name"],
+            case["brand"],
             case["category_name"],
             DIFFICULTY[case["difficulty"]],
             slot["spec_name"],
             {"number": "number", "tuple": "dimensions or multi-part", "yes_no": "yes/no", "text": "text"}[row["spec_kind"]],
             STATES[row["final_state"]],
-            hide(text_of(label["value"]) if row["final_state"] == "documented" else ""),
-            hide((label["unit"] or "") if row["final_state"] == "documented" else ""),
-            hide(" | ".join(text_of(alternate) for alternate in label["accepted_alternates"])),
-            hide(" | ".join(text_of(value["value"]) for value in values)),
-            hide(" | ".join(value["unit"] or "" for value in values) if any(value["unit"] for value in values) else ""),
+            text_of(label["value"]) if row["final_state"] == "documented" else "",
+            (label["unit"] or "") if row["final_state"] == "documented" else "",
+            " | ".join(text_of(alternate) for alternate in label["accepted_alternates"]),
+            " | ".join(text_of(value["value"]) for value in values),
+            " | ".join(value["unit"] or "" for value in values) if any(value["unit"] for value in values) else "",
             " | ".join("" if value["confidence"] is None else f"{value['confidence']:.4f}" for value in values),
-            hide(" | ".join(" ".join(value["sources"]) for value in values)),
+            " | ".join(" ".join(value["sources"]) for value in values),
             GRADES[row["specscout_verdict"]],
-            hide(manual_answer(row)),
+            manual_answer(row),
             GRADES[row["human_verdict"]] if row["human_verdict"] else "",
         ])
     return out.getvalue()

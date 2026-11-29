@@ -145,19 +145,22 @@ class BenchmarkTest(unittest.TestCase):
                 self.assertIn('downloads/specscout-benchmark.csv"', html)
         self.assertTrue((SITE / "downloads" / "specscout-benchmark.csv").is_file())
 
-    def test_the_csv_has_every_spec_and_hides_the_anonymised_products(self) -> None:
+    def test_the_csv_leaves_out_the_customers_products(self) -> None:
         import csv
+        import importlib.util
 
+        spec = importlib.util.spec_from_file_location("make_benchmark", build.REPO / "_tools" / "make_benchmark.py")
+        make_benchmark = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(make_benchmark)
         data = json.loads(build.BENCHMARK_FILE.read_text(encoding="utf-8"))
         text = (build.REPO / "downloads" / "specscout-benchmark.csv").read_text(encoding="utf-8-sig")
         rows = list(csv.DictReader(text.splitlines()))
-        self.assertEqual(len(rows), data["test_set"]["specs"])
-        hidden = [row for row in rows if row["product"].startswith("Camera ")]
-        self.assertTrue(hidden)
-        for row in hidden:
-            self.assertEqual(row["brand"], "")
-            self.assertIn(row["SpecScout sources"], ("", "(withheld)"))
-            self.assertIn(row["reference value"], ("", "(withheld)"))
+        self.assertEqual(len(rows), data["csv"]["specs"])
+        self.assertEqual(len({row["product"] for row in rows}), data["csv"]["products"])
+        self.assertLess(data["csv"]["specs"], data["test_set"]["specs"])
+        self.assertTrue(make_benchmark.CSV_EXCLUDED_CATEGORIES)
+        self.assertFalse([row for row in rows if row["category"] in make_benchmark.CSV_EXCLUDED_CATEGORIES])
+        self.assertNotIn("(withheld)", text)
 
 
 class PagesTest(unittest.TestCase):

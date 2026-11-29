@@ -43,6 +43,10 @@
    "not_applicable": 56
   }
  },
+ "csv": {
+  "products": 84,
+  "specs": 1568
+ },
  "compare": {
   "slots": 1656,
   "products": 86,

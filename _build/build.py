@@ -663,6 +663,8 @@ def benchmark_context(lang: str) -> dict:
         "brands": count(test_set["brands"]),
         "categories": count(test_set["categories"]),
         "specs": count(test_set["specs"]),
+        "csv_products": count(data["csv"]["products"]),
+        "csv_specs": count(data["csv"]["specs"]),
         "specs_per_product": count(round(test_set["specs_per_product"])),
         "specs_min": count(test_set["specs_per_product_min"]),
         "specs_max": count(test_set["specs_per_product_max"]),
