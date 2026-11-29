@@ -1,0 +1,515 @@
+{
+ "run": {
+  "id": "2ec2b4b9-10c2-409d-9865-44c31fc58433",
+  "label": "Str merge judge",
+  "dataset": "v4-beta-full-labeling-6",
+  "commit": "5b03ad1f5e4b213b617abe5f15828b1e2c2733ac",
+  "measured": "2026-11-28"
+ },
+ "timing": {
+  "run": "a7ddd5b7-96ce-4562-b3cc-94599756886f",
+  "date": "2026-11-24",
+  "specscout_seconds": 18.5,
+  "specscout_p95_seconds": 29,
+  "parallel": 3,
+  "specscout_100_minutes": 10.277777777777777,
+  "manual_minutes": 23.01347546031896,
+  "manual_median_minutes": 18.578983516483515,
+  "manual_100_hours": 38.355792433864934,
+  "max_review_minutes": 7.0
+ },
+ "test_set": {
+  "products": 86,
+  "brands": 67,
+  "categories": 22,
+  "difficulty": {
+   "easy": 22,
+   "ordinary": 42,
+   "hard": 22
+  },
+  "specs": 1660,
+  "specs_per_product": 19.302325581395348,
+  "specs_per_product_min": 8,
+  "specs_per_product_max": 46,
+  "kinds": {
+   "number": 850,
+   "tuple": 120,
+   "yes_no": 306,
+   "text": 384
+  },
+  "states": {
+   "documented": 1512,
+   "undocumented": 92,
+   "not_applicable": 56
+  }
+ },
+ "csv": {
+  "products": 84,
+  "specs": 1568
+ },
+ "compare": {
+  "slots": 1656,
+  "products": 86,
+  "specscout": {
+   "found": 0.9218543046357616,
+   "found_n": 1392,
+   "documented_n": 1510,
+   "precision": 0.9491289198606272,
+   "right_n": 1362,
+   "answered_n": 1435,
+   "all_wrong": 0.027874564459930314,
+   "all_wrong_n": 40,
+   "exact": 0.9009661835748792,
+   "exact_n": 1492,
+   "slots": 1656
+  },
+  "manual": {
+   "found": 0.919205298013245,
+   "found_n": 1388,
+   "documented_n": 1510,
+   "precision": 0.9487889273356401,
+   "right_n": 1371,
+   "answered_n": 1445,
+   "all_wrong": 0.035986159169550176,
+   "all_wrong_n": 52,
+   "exact": 0.9064009661835749,
+   "exact_n": 1501,
+   "slots": 1656
+  }
+ },
+ "kinds": [
+  {
+   "kind": "number",
+   "specscout": {
+    "found": 0.9313077939233818,
+    "found_n": 705,
+    "documented_n": 757,
+    "precision": 0.9560439560439561,
+    "right_n": 696,
+    "answered_n": 728,
+    "all_wrong": 0.03159340659340659,
+    "all_wrong_n": 23,
+    "exact": 0.9141176470588235,
+    "exact_n": 777,
+    "slots": 850
+   },
+   "manual": {
+    "found": 0.9154557463672391,
+    "found_n": 693,
+    "documented_n": 757,
+    "precision": 0.955617198335645,
+    "right_n": 689,
+    "answered_n": 721,
+    "all_wrong": 0.038834951456310676,
+    "all_wrong_n": 28,
+    "exact": 0.9117647058823529,
+    "exact_n": 775,
+    "slots": 850
+   }
+  },
+  {
+   "kind": "tuple",
+   "specscout": {
+    "found": 0.956140350877193,
+    "found_n": 109,
+    "documented_n": 114,
+    "precision": 0.9818181818181818,
+    "right_n": 108,
+    "answered_n": 110,
+    "all_wrong": 0.00909090909090909,
+    "all_wrong_n": 1,
+    "exact": 0.9482758620689655,
+    "exact_n": 110,
+    "slots": 116
+   },
+   "manual": {
+    "found": 0.9385964912280702,
+    "found_n": 107,
+    "documented_n": 114,
+    "precision": 0.9553571428571429,
+    "right_n": 107,
+    "answered_n": 112,
+    "all_wrong": 0.044642857142857144,
+    "all_wrong_n": 5,
+    "exact": 0.9396551724137931,
+    "exact_n": 109,
+    "slots": 116
+   }
+  },
+  {
+   "kind": "yes_no",
+   "specscout": {
+    "found": 0.8900709219858156,
+    "found_n": 251,
+    "documented_n": 282,
+    "precision": 0.9920948616600791,
+    "right_n": 251,
+    "answered_n": 253,
+    "all_wrong": 0.007905138339920948,
+    "all_wrong_n": 2,
+    "exact": 0.8921568627450981,
+    "exact_n": 273,
+    "slots": 306
+   },
+   "manual": {
+    "found": 0.9078014184397163,
+    "found_n": 256,
+    "documented_n": 282,
+    "precision": 0.9770992366412213,
+    "right_n": 256,
+    "answered_n": 262,
+    "all_wrong": 0.022900763358778626,
+    "all_wrong_n": 6,
+    "exact": 0.8856209150326797,
+    "exact_n": 271,
+    "slots": 306
+   }
+  },
+  {
+   "kind": "text",
+   "specscout": {
+    "found": 0.9159663865546218,
+    "found_n": 327,
+    "documented_n": 357,
+    "precision": 0.8924418604651163,
+    "right_n": 307,
+    "answered_n": 344,
+    "all_wrong": 0.040697674418604654,
+    "all_wrong_n": 14,
+    "exact": 0.8645833333333334,
+    "exact_n": 332,
+    "slots": 384
+   },
+   "manual": {
+    "found": 0.9299719887955182,
+    "found_n": 332,
+    "documented_n": 357,
+    "precision": 0.9114285714285715,
+    "right_n": 319,
+    "answered_n": 350,
+    "all_wrong": 0.037142857142857144,
+    "all_wrong_n": 13,
+    "exact": 0.9010416666666666,
+    "exact_n": 346,
+    "slots": 384
+   }
+  }
+ ],
+ "options": {
+  "with": {
+   "specscout": {
+    "found": 0.9338235294117647,
+    "found_n": 254,
+    "documented_n": 272,
+    "precision": 0.9195402298850575,
+    "right_n": 240,
+    "answered_n": 261,
+    "all_wrong": 0.02681992337164751,
+    "all_wrong_n": 7,
+    "exact": 0.8862068965517241,
+    "exact_n": 257,
+    "slots": 290
+   },
+   "manual": {
+    "found": 0.9227941176470589,
+    "found_n": 251,
+    "documented_n": 272,
+    "precision": 0.9283018867924528,
+    "right_n": 246,
+    "answered_n": 265,
+    "all_wrong": 0.033962264150943396,
+    "all_wrong_n": 9,
+    "exact": 0.9103448275862069,
+    "exact_n": 264,
+    "slots": 290
+   }
+  },
+  "without": {
+   "specscout": {
+    "found": 0.8588235294117647,
+    "found_n": 73,
+    "documented_n": 85,
+    "precision": 0.8072289156626506,
+    "right_n": 67,
+    "answered_n": 83,
+    "all_wrong": 0.08433734939759036,
+    "all_wrong_n": 7,
+    "exact": 0.7978723404255319,
+    "exact_n": 75,
+    "slots": 94
+   },
+   "manual": {
+    "found": 0.9529411764705882,
+    "found_n": 81,
+    "documented_n": 85,
+    "precision": 0.8588235294117647,
+    "right_n": 73,
+    "answered_n": 85,
+    "all_wrong": 0.047058823529411764,
+    "all_wrong_n": 4,
+    "exact": 0.8723404255319149,
+    "exact_n": 82,
+    "slots": 94
+   }
+  }
+ },
+ "categories": {
+  "ahead": 12,
+  "level": 2,
+  "behind": 8,
+  "total": 22,
+  "rows": [
+   {
+    "category": "Action Camera",
+    "specscout": 0.9428571428571428,
+    "manual": 0.9852941176470589,
+    "lead": "behind"
+   },
+   {
+    "category": "Backpack",
+    "specscout": 0.9696969696969697,
+    "manual": 0.8529411764705882,
+    "lead": "ahead"
+   },
+   {
+    "category": "Bicycle",
+    "specscout": 0.9206349206349206,
+    "manual": 0.8571428571428571,
+    "lead": "ahead"
+   },
+   {
+    "category": "Bluetooth Speaker",
+    "specscout": 0.8771929824561403,
+    "manual": 0.8771929824561403,
+    "lead": "level"
+   },
+   {
+    "category": "Car",
+    "specscout": 0.9696969696969697,
+    "manual": 0.8833333333333333,
+    "lead": "ahead"
+   },
+   {
+    "category": "Cordless Drill",
+    "specscout": 0.9795918367346939,
+    "manual": 1.0,
+    "lead": "behind"
+   },
+   {
+    "category": "Desktop",
+    "specscout": 0.890625,
+    "manual": 1.0,
+    "lead": "behind"
+   },
+   {
+    "category": "Espresso Machine",
+    "specscout": 0.9818181818181818,
+    "manual": 0.9821428571428571,
+    "lead": "level"
+   },
+   {
+    "category": "Fullframe Mirrorless Camera Body",
+    "specscout": 0.9375,
+    "manual": 0.9012345679012346,
+    "lead": "ahead"
+   },
+   {
+    "category": "Laptop",
+    "specscout": 0.9534883720930233,
+    "manual": 0.9662921348314607,
+    "lead": "behind"
+   },
+   {
+    "category": "Monitor",
+    "specscout": 0.961038961038961,
+    "manual": 0.9358974358974359,
+    "lead": "ahead"
+   },
+   {
+    "category": "Refrigerator",
+    "specscout": 0.9344262295081968,
+    "manual": 0.9841269841269841,
+    "lead": "behind"
+   },
+   {
+    "category": "Robot Vacuum",
+    "specscout": 0.9594594594594594,
+    "manual": 0.9552238805970149,
+    "lead": "ahead"
+   },
+   {
+    "category": "Robotic Lawnmower",
+    "specscout": 0.9701492537313433,
+    "manual": 0.9558823529411765,
+    "lead": "ahead"
+   },
+   {
+    "category": "Running Shoe",
+    "specscout": 0.84375,
+    "manual": 1.0,
+    "lead": "behind"
+   },
+   {
+    "category": "Sleeping Bag",
+    "specscout": 0.9310344827586207,
+    "manual": 0.9444444444444444,
+    "lead": "behind"
+   },
+   {
+    "category": "Smartphone",
+    "specscout": 0.978494623655914,
+    "manual": 0.9690721649484536,
+    "lead": "ahead"
+   },
+   {
+    "category": "Smartwatch",
+    "specscout": 0.9625,
+    "manual": 0.9871794871794872,
+    "lead": "behind"
+   },
+   {
+    "category": "TV",
+    "specscout": 0.971830985915493,
+    "manual": 0.9696969696969697,
+    "lead": "ahead"
+   },
+   {
+    "category": "Tablet",
+    "specscout": 0.9534883720930233,
+    "manual": 0.9523809523809523,
+    "lead": "ahead"
+   },
+   {
+    "category": "Tent",
+    "specscout": 0.9516129032258065,
+    "manual": 0.9117647058823529,
+    "lead": "ahead"
+   },
+   {
+    "category": "Wireless Earbuds",
+    "specscout": 0.9803921568627451,
+    "manual": 0.9615384615384616,
+    "lead": "ahead"
+   }
+  ]
+ },
+ "desktop": {
+  "specscout": {
+   "found": 0.7349397590361446,
+   "found_n": 61,
+   "documented_n": 83,
+   "precision": 0.890625,
+   "right_n": 57,
+   "answered_n": 64,
+   "all_wrong": 0.046875,
+   "all_wrong_n": 3,
+   "exact": 0.6979166666666666,
+   "exact_n": 67,
+   "slots": 96
+  },
+  "manual": {
+   "found": 1.0,
+   "found_n": 83,
+   "documented_n": 83,
+   "precision": 1.0,
+   "right_n": 83,
+   "answered_n": 83,
+   "all_wrong": 0.0,
+   "all_wrong_n": 0,
+   "exact": 0.9791666666666666,
+   "exact_n": 94,
+   "slots": 96
+  }
+ },
+ "p10": {
+  "specscout": 0.8554006968641115,
+  "manual": 0.8313008130081301,
+  "specscout_server": 0.8554006968641115
+ },
+ "empty_products": [
+  {
+   "category": "Desktop",
+   "difficulty": "hard"
+  }
+ ],
+ "confidence": {
+  "bands": [
+   {
+    "lower": 0.97,
+    "upper": 1.0,
+    "values": 1254,
+    "value_share": 0.7750309023485785,
+    "mean_confidence": 0.9889166134185303,
+    "right": 0.987220447284345,
+    "judged": 1252
+   },
+   {
+    "lower": 0.95,
+    "upper": 0.97,
+    "values": 95,
+    "value_share": 0.05871446229913473,
+    "mean_confidence": 0.9622978723404255,
+    "right": 0.9468085106382979,
+    "judged": 94
+   },
+   {
+    "lower": 0.9,
+    "upper": 0.95,
+    "values": 90,
+    "value_share": 0.05562422744128554,
+    "mean_confidence": 0.9254883720930233,
+    "right": 0.9186046511627907,
+    "judged": 86
+   },
+   {
+    "lower": 0.85,
+    "upper": 0.9,
+    "values": 81,
+    "value_share": 0.050061804697156986,
+    "mean_confidence": 0.8709092105263158,
+    "right": 0.868421052631579,
+    "judged": 76
+   },
+   {
+    "lower": 0.8,
+    "upper": 0.85,
+    "values": 20,
+    "value_share": 0.012360939431396786,
+    "mean_confidence": 0.8283950000000001,
+    "right": 0.8,
+    "judged": 20
+   },
+   {
+    "lower": 0.7,
+    "upper": 0.8,
+    "values": 44,
+    "value_share": 0.027194066749072928,
+    "mean_confidence": 0.7440953488372093,
+    "right": 0.6976744186046512,
+    "judged": 43
+   },
+   {
+    "lower": 0.0,
+    "upper": 0.7,
+    "values": 34,
+    "value_share": 0.021013597033374538,
+    "mean_confidence": 0.5846636363636364,
+    "right": 0.6363636363636364,
+    "judged": 33
+   }
+  ],
+  "values": 1618,
+  "auroc": 0.8264160654113946,
+  "calibration_error": 0.005022854823128835
+ },
+ "reference": {
+  "first_answers": 1656,
+  "corrected": 213,
+  "alternates_added": 31,
+  "accepted": 1220
+ },
+ "fairness": {
+  "rechecked": 54,
+  "cases": 59
+ }
+}
