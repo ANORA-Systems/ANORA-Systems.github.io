@@ -26,6 +26,7 @@ PAIRS = [
     Pair("index.html", "en/index.html", "monthly", "1.0"),
     Pair("recommerce.html", "en/recommerce.html", "monthly", "0.7"),
     Pair("preise.html", "en/pricing.html", "monthly", "0.7"),
+    Pair("benchmark.html", "en/benchmark.html", "monthly", "0.7"),
     Pair("enterprise.html", "en/enterprise.html", "monthly", "0.6"),
     Pair("sicherheit.html", "en/security.html", "monthly", "0.5"),
     Pair("ueber-uns.html", "en/about.html", "yearly", "0.5"),
