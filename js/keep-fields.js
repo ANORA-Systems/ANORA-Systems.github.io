@@ -47,10 +47,27 @@
             && !field.closest('[aria-hidden="true"], .hidden');
     }
 
+    // Whether the visitor changed the field from how the page loaded it.
     function changed(field) {
         if (isBox(field)) return field.checked !== field.defaultChecked;
-        if (field instanceof HTMLSelectElement) return Array.from(field.options).some((option) => option.selected !== option.defaultSelected);
+        if (field instanceof HTMLSelectElement) {
+            if (field.multiple) return Array.from(field.options).some((option) => option.selected !== option.defaultSelected);
+            return field.selectedIndex !== startIndex(field);
+        }
         return field.value !== field.defaultValue;
+    }
+
+    // The option a single select loads on (and a form reset returns to): the
+    // last one marked selected, else none in a list box, else the first that
+    // is not disabled, itself or by its group. "Please choose" carries no mark,
+    // so comparing the marks alone would count every untouched dropdown as
+    // changed.
+    function startIndex(select) {
+        const options = Array.from(select.options);
+        const marked = options.map((option) => option.defaultSelected).lastIndexOf(true);
+        if (marked >= 0) return marked;
+        if (select.size > 1) return -1;
+        return options.findIndex((option) => !option.matches(':disabled'));
     }
 
     function collect() {
