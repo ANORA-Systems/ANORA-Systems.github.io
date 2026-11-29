@@ -12,9 +12,11 @@
 // value for tick boxes) where they have none; both languages' pages share them,
 // and values of selects and boxes are language-neutral codes.
 //
-// Not kept: fields with neither id nor name, disabled fields, passwords and files, the
-// honeypot (inside aria-hidden), and fields inside something hidden (a form
-// already sent shows its confirmation instead; its fields must not come back).
+// Not kept: fields with neither id nor name, passwords and files, the honeypot
+// (inside aria-hidden), and fields inside something hidden (a form already sent
+// shows its confirmation instead; its fields must not come back). A field the
+// page switched off is kept: what was typed into it comes back when it is
+// switched on again (the Enterprise account address under "no account yet").
 (function () {
     'use strict';
 
@@ -42,7 +44,6 @@
 
     function keepable(field) {
         return keyOf(field)
-            && !field.disabled
             && !SKIPPED_TYPES.has(field.type)
             && !field.closest('[aria-hidden="true"], .hidden');
     }
@@ -82,7 +83,7 @@
     function restore(fields) {
         Object.keys(fields).forEach((key) => {
             const field = findField(key);
-            if (!field || field.disabled) return;
+            if (!field) return;
             if (isBox(field)) field.checked = Boolean(fields[key]);
             else field.value = String(fields[key]);
             // The page's scripts react as if the visitor had typed or ticked it
