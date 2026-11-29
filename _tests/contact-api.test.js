@@ -72,6 +72,71 @@ async function withFetch(fn, body) {
 
 const message = { subject: 'Message from Jane Doe', message: 'Hello', senderEmail: 'jane@example.com', website: '' };
 
+// The backend refuses a longer message with a validation error, which the
+// visitor would only see as "could not be sent". The Enterprise request can
+// get there (message, categories and details together).
+test('send: a message over the limit is not sent and says by how much', async () => {
+    const fetch = fakeFetch(204);
+    const result = await withFetch(fetch, () => api.send({ ...message, message: 'x'.repeat(api.MESSAGE_MAX_LENGTH + 7) }));
+    assert.deepEqual(result, { status: 'tooLong', over: 7 });
+    assert.equal(fetch.calls.length, 0);
+});
+
+test('send: a message right at the limit is sent', async () => {
+    const fetch = fakeFetch(204);
+    const result = await withFetch(fetch, () => api.send({ ...message, message: 'x'.repeat(api.MESSAGE_MAX_LENGTH) }));
+    assert.deepEqual(result, { status: 'sent' });
+    assert.equal(fetch.calls.length, 1);
+});
+
+test('send: the limit counts characters as the backend does, an emoji once', async () => {
+    // Each emoji is two UTF-16 units in JavaScript but one character in Python.
+    const fetch = fakeFetch(204);
+    const result = await withFetch(fetch, () => api.send({ ...message, message: '\u{1F600}'.repeat(api.MESSAGE_MAX_LENGTH) }));
+    assert.deepEqual(result, { status: 'sent' });
+});
+
+// Cut by UTF-16 units, a subject could end on half an emoji, which the
+// backend cannot mail. The Enterprise subject (name and company, 100 each)
+// can run past the limit.
+test('send: a long subject is cut by characters as the backend counts them, never inside an emoji', async () => {
+    const fill = 'x'.repeat(api.SUBJECT_MAX_LENGTH - 1);
+    const cases = [
+        // An emoji is one character to the backend but two UTF-16 units.
+        [fill + '\u{1F600}\u{1F600}', fill + '\u{1F600}'],
+        // A flag is two characters; with one place left it goes as a whole.
+        [fill + '\u{1F1E9}\u{1F1EA}', fill],
+        // So does a letter with a separate accent.
+        [fill + 'e\u0301', fill],
+    ];
+    for (const [subject, sent] of cases) {
+        const fetch = fakeFetch(204);
+        await withFetch(fetch, () => api.send({ ...message, subject }));
+        assert.equal(JSON.parse(fetch.calls[0].options.body).subject, sent, JSON.stringify(subject));
+    }
+});
+
+test('send: without Intl.Segmenter a long subject is cut at code points, never inside one', async () => {
+    const fill = 'x'.repeat(api.SUBJECT_MAX_LENGTH - 1);
+    const saved = Intl.Segmenter;
+    Intl.Segmenter = undefined;
+    try {
+        const fetch = fakeFetch(204);
+        // The flag loses its second half, but each code point stays whole.
+        await withFetch(fetch, () => api.send({ ...message, subject: fill + '\u{1F1E9}\u{1F1EA}\u{1F600}' }));
+        assert.equal(JSON.parse(fetch.calls[0].options.body).subject, fill + '\u{1F1E9}');
+    } finally {
+        Intl.Segmenter = saved;
+    }
+});
+
+test('characters: the over-limit count in both languages', () => {
+    assert.equal(api.characters(1, 'en'), '1 character');
+    assert.equal(api.characters(12, 'en'), '12 characters');
+    assert.equal(api.characters(1, 'de'), '1 Zeichen');
+    assert.equal(api.characters(12, 'de'), '12 Zeichen');
+});
+
 test('send: posts the body the backend expects', async () => {
     const fetch = fakeFetch(204);
     const result = await withFetch(fetch, () => api.send({ ...message, subject: 'x'.repeat(250), website: undefined }));

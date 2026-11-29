@@ -52,7 +52,7 @@ The site loads nothing from other servers. Fonts, icons and styles ship with it:
 
 The layout links all three stylesheets on every page. Never link a CDN such as Google Fonts, cdnjs, jsDelivr, unpkg, the Tailwind CDN or an icon API. A file loaded from another server sends every visitor's IP address to that provider, and the privacy policy (`datenschutz.html`, section B.2) says the site does not do this. New fonts or icons go into `assets/` with their licence file, and into the "Website" table on both open-source licence pages.
 
-The one exception is the contact form and the call request, which send what the visitor typed to our own API at `api.anora-systems.com` when they submit it.
+The one exception is the contact form, the Enterprise request and the call request, which send what the visitor typed to our own API at `api.anora-systems.com` when they submit it.
 
 ## Clean URLs
 
@@ -74,18 +74,21 @@ To run them by hand, from the repo root, with no dependencies to install:
 
 ```bash
 python -m unittest discover -s _tests -v   # Python 3.9+: builds the site, then checks it
-node --test                                # Node 20+: call scheduler slots, contact sending
+node --test                                # Node 20+: call scheduler slots, contact sending, language switch
 ```
 
 | Test | Checks |
 |---|---|
-| `_tests/test_build.py` | The templates render as intended; the example data has the shape the example box reads; every built page is its own canonical URL, German and English pages point at each other, and the sitemap lists every indexed page and no archived one. |
+| `_tests/test_build.py` | The templates render as intended; the example data has the shape the example box reads; every built page is its own canonical URL, German and English pages point at each other, the sitemap lists every indexed page and no archived one, and every contact form has a text for each error the sending can answer. |
 | `_tests/test_self_hosted_assets.py` | No built page, stylesheet or script loads anything from another server, and every local file a page points at exists. |
 | `_tests/test_clean_urls.py` | Links between our pages, canonical and `hreflang` URLs and the sitemap use clean URLs without `.html`, and each one points at a page that exists. |
 | `_tests/call-slots.test.js` | The call scheduler (`js/call-slots.js`) offers only valid times: weekdays 9:00 to 16:30 Berlin time without lunch, no public holidays, next-day bookings until 17:30, at most six weeks ahead, correct across the clock changes and in the visitor's time zone. |
-| `_tests/contact-api.test.js` | Sending the contact form and the call request (`js/contact-api.js`): the request the backend expects, the 20-second timeout, and the wait after a 429: the `Retry-After` header is read as whole seconds (anything else means no wait), the countdown ends on time, and one wait holds the send buttons of both forms. |
+| `_tests/keep-fields.test.js` | The language switch (`js/keep-fields.js`) carries only what the visitor changed: an untouched dropdown counts as unchanged (the option it loads on follows the browser's rule, past disabled options and groups), hidden fields, passwords and the honeypot stay behind, a field switched off by "no account yet" keeps its text, and the other page gets every value back and reacts as if it had been typed. |
+| `_tests/contact-api.test.js` | Sending the contact form and the call request (`js/contact-api.js`): the request the backend expects, the backend's length limits counted as it counts them (an emoji once; a message over 5000 characters is not sent and says by how much, a subject over 200 is cut, never inside an emoji, and in browsers with `Intl.Segmenter` (all current ones) never inside a flag or an accented letter either), the 20-second timeout, and the wait after a 429: the `Retry-After` header is read as whole seconds (anything else means no wait), the countdown ends on time, and one wait holds the send buttons of both forms. |
 
-The Python tests build the site into a temporary folder (`_tests/site_build.py`), so they always check what would be published. Folders starting with `_` are never published. The contact form and call request also have a manual check: after changing `js/contact-api.js`, `js/contact-form.js`, `js/call-scheduler.js` or the contact pages, open `/contact` and `/en/contact` in the preview server, open the scheduler, pick a time and step through the form. Sending only works from https://anora-systems.com, so a local copy always ends on the email fallback. To see the wait after a 429 locally, run `fetch = async () => new Response('', {status: 429, headers: {'Retry-After': '75'}})` in the browser console before sending: the send buttons count down from 1:15 and come back at zero.
+The Python tests build the site into a temporary folder (`_tests/site_build.py`), so they always check what would be published. Folders starting with `_` are never published. The contact form and call request also have a manual check: after changing `js/contact-api.js`, `js/contact-form.js`, `js/call-scheduler.js`, the contact pages or the Enterprise pages, open `/contact`, `/en/contact`, `/enterprise` and `/en/enterprise` in the preview server, open the scheduler, pick a time and step through the form. Sending only works from https://anora-systems.com, so a local copy always ends on the email fallback. To see the wait after a 429 locally, run `fetch = async () => new Response('', {status: 429, headers: {'Retry-After': '75'}})` in the browser console before sending: the send buttons count down from 1:15 and come back at zero.
+
+The language switch (`js/keep-fields.js`) also has a manual check for the page side, which the test does not reach: after changing it, a form's fields or the language links, fill some fields of `/enterprise` (a dropdown, a tick box, and an account address with "no account yet" ticked) and of `/contact`, then switch the language. The fields come back on the other page, and unticking "no account yet" shows the address again. Switching from an untouched form loads the other page at the top with nothing filled in, and a form already sent stays empty.
 
 ## Publishing
 

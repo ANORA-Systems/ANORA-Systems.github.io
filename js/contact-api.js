@@ -27,9 +27,35 @@
     'use strict';
 
     const ENDPOINT = 'https://api.anora-systems.com/api/v1/contact';
+    // The backend's limits, in characters as Python counts them (code points,
+    // so an emoji counts once). A longer subject is cut, since it only names
+    // the request and the message repeats its parts; a longer message is not
+    // sent: the forms ask send() and show its 'tooLong' answer instead of
+    // knowing the number.
     const SUBJECT_MAX_LENGTH = 200;
+    const MESSAGE_MAX_LENGTH = 5000;
     // The backend sends the mail while the request waits.
     const TIMEOUT = 20000;
+
+    // The subject cut to the backend's limit at the last whole symbol that
+    // fits: a flag, an emoji with a skin tone or a letter with a separate
+    // accent is several code points and must not lose its end. Browsers
+    // without Intl.Segmenter cut at code points, which at worst splits such
+    // a symbol but never leaves half a code point the backend cannot mail.
+    function cutSubject(subject) {
+        if (Array.from(subject).length <= SUBJECT_MAX_LENGTH) return subject;
+        if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') {
+            return Array.from(subject).slice(0, SUBJECT_MAX_LENGTH).join('');
+        }
+        let cut = '';
+        let length = 0;
+        for (const { segment } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(subject)) {
+            length += Array.from(segment).length;
+            if (length > SUBJECT_MAX_LENGTH) break;
+            cut += segment;
+        }
+        return cut;
+    }
 
     // Seconds from a Retry-After value, or null when it is missing, zero or
     // not a whole number. The backend sends only seconds, never the HTTP-date
@@ -49,9 +75,13 @@
     }
 
     // POSTs one message. Resolves to { status: 'sent' }, { status: 'busy',
-    // retryAfter } (retryAfter in seconds or null) or { status: 'failed' };
-    // offline, blocked and timed-out requests count as failed. Never rejects.
+    // retryAfter } (retryAfter in seconds or null), { status: 'tooLong', over }
+    // (over: characters past the limit; nothing is sent, since the backend
+    // would refuse it) or { status: 'failed' }; offline, blocked and timed-out
+    // requests count as failed. Never rejects.
     async function send({ subject, message, senderEmail, website }) {
+        const length = Array.from(message).length;
+        if (length > MESSAGE_MAX_LENGTH) return { status: 'tooLong', over: length - MESSAGE_MAX_LENGTH };
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), TIMEOUT);
         try {
@@ -59,7 +89,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    subject: subject.slice(0, SUBJECT_MAX_LENGTH),
+                    subject: cutSubject(subject),
                     message,
                     sender_email: senderEmail,
                     website: website || '',
@@ -173,6 +203,13 @@
         return { stop, refresh() { if (waiting()) render(waitLeft); } };
     }
 
+    // "1 character", "12 characters" or "12 Zeichen": how far a message is over
+    // the limit, for the 'tooLong' texts of both forms. lang: 'de' or 'en'.
+    function characters(n, lang) {
+        if (lang === 'de') return `${n} Zeichen`;
+        return n === 1 ? '1 character' : `${n} characters`;
+    }
+
     // Keeps a "send by email" link's mailto in step with the form: build()
     // returns the href from what the form holds now. Rebuilt on every way to
     // reach the link (hover for the status bar, focus, press including the
@@ -193,7 +230,7 @@
         setTimeout(() => { node.textContent = text; }, 50);
     }
 
-    const api = { ENDPOINT, retryAfterSeconds, clock, send, countdown, waiting, startWait, onWait, holdButton, announce, keepMailtoCurrent };
+    const api = { ENDPOINT, SUBJECT_MAX_LENGTH, MESSAGE_MAX_LENGTH, retryAfterSeconds, clock, characters, send, countdown, waiting, startWait, onWait, holdButton, announce, keepMailtoCurrent };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.AnoraContactApi = api;
 })(typeof window !== 'undefined' ? window : globalThis);

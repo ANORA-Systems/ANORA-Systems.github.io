@@ -152,7 +152,7 @@ for spec in response.json()["specs"]:
                     </li>
                     <li>
                         <h3 class="font-semibold text-anoraBlue">4. Read the result</h3>
-                        <p class="mt-1 text-sm text-gray-600">Each entry in <code class="font-mono bg-gray-100 px-1 rounded">specs</code> holds one or more values, each with its unit, the pages it came from (<code class="font-mono bg-gray-100 px-1 rounded">sources</code>) and a <a href="#confidence" class="text-anoraTeal hover:underline font-medium">confidence score</a>. Specifications that could not be confirmed by at least two independent sources, or by one <a href="#confidence" class="text-anoraTeal hover:underline font-medium">authoritative source</a> such as the manufacturer, are listed in <code class="font-mono bg-gray-100 px-1 rounded">not_found</code>, never guessed.</p>
+                        <p class="mt-1 text-sm text-gray-600">Each entry in <code class="font-mono bg-gray-100 px-1 rounded">specs</code> holds one or more values, each with its unit, the pages it came from (<code class="font-mono bg-gray-100 px-1 rounded">sources</code>) and a <a href="#confidence" class="text-anoraTeal hover:underline font-medium">confidence score</a>. Specifications that could not be confirmed by at least two sources, or by one <a href="#confidence" class="text-anoraTeal hover:underline font-medium">authoritative source</a> such as the manufacturer, are listed in <code class="font-mono bg-gray-100 px-1 rounded">not_found</code>, never guessed.</p>
                     </li>
                     <li>
                         <h3 class="font-semibold text-anoraBlue">5. Next steps</h3>
@@ -247,7 +247,7 @@ for spec in response.json()["specs"]:
       {                             // differ (e.g. 256 GB and 512 GB), each with its own sources
         "value": "string | number | boolean | array",   // array only for sub_values specs (ranges, dimensions)
         "unit": "string | null",
-        "sources": ["url"],         // at least two independent pages, or one authoritative page (see Confidence scores)
+        "sources": ["url"],         // at least two pages, or one authoritative page (see Confidence scores)
         "confidence": 0.89          // 0 to 0.99, see Confidence scores
       }
     ]
@@ -281,9 +281,9 @@ for spec in response.json()["specs"]:
 
             <section id="confidence" class="mb-10 rounded-3xl border border-gray-200 bg-white/90 backdrop-blur p-6 md:p-8 shadow-lg shadow-slate-200/60">
                 <h2 class="text-2xl md:text-[1.8rem] font-outfit font-bold tracking-tight text-anoraBlue mb-4">Confidence scores</h2>
-                <p class="text-gray-600 mb-4">Every value comes with a <code class="font-mono bg-gray-100 px-1 rounded">confidence</code> between 0 and 0.99. It sums up how many independent pages state the value and how reliable those sites are. It is not a measured probability that the value is correct; use it to decide which values to accept and which to check.</p>
+                <p class="text-gray-600 mb-4">Every value comes with a <code class="font-mono bg-gray-100 px-1 rounded">confidence</code> between 0 and 0.99. It sums up how many pages state the value and how reliable those sites are. It is not a measured probability that the value is correct; use it to decide which values to accept and which to check.</p>
                 <ul class="list-disc pl-5 space-y-2 text-sm text-gray-600 mb-5">
-                    <li><strong class="text-anoraBlue">Only confirmed values are returned.</strong> A value needs at least two independent pages; yes/no values need a clear majority of the sources. The one exception is an authoritative page: the manufacturer's own site, which SpecScout recognises when the brand is part of the domain name (bosch.com, shop.bosch.de), or a site you marked <code class="font-mono bg-gray-100 px-1 rounded">authoritative</code> in your <a href="#search-settings" class="text-anoraTeal hover:underline font-medium">domain rules</a>. It is read by two different AI models, which counts as two sources. Everything else ends up in <code class="font-mono bg-gray-100 px-1 rounded">not_found</code>.</li>
+                    <li><strong class="text-anoraBlue">Only confirmed values are returned.</strong> A value needs at least two pages; yes/no values need a clear majority of the sources. The one exception is an authoritative page: the manufacturer's own site, which SpecScout recognises when the brand is part of the domain name (bosch.com, shop.bosch.de), or a site you marked <code class="font-mono bg-gray-100 px-1 rounded">authoritative</code> in your <a href="#search-settings" class="text-anoraTeal hover:underline font-medium">domain rules</a>. It is read by two different AI models, which counts as two sources. Everything else ends up in <code class="font-mono bg-gray-100 px-1 rounded">not_found</code>.</li>
                     <li><strong class="text-anoraBlue">More and better sources raise it.</strong> Each page adds to the score according to how reliable its site is: manufacturer pages and specification databases count more than retailers, marketplaces or forums. Sites you mark <code class="font-mono bg-gray-100 px-1 rounded">trusted</code> or <code class="font-mono bg-gray-100 px-1 rounded">authoritative</code> count more.</li>
                     <li><strong class="text-anoraBlue">Each value has its own score.</strong> When a spec has several values (256 GB and 512 GB), each is scored on its own sources; the other values do not lower it.</li>
                 </ul>

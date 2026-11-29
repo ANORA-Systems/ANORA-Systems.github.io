@@ -1,0 +1,165 @@
+---
+title: SpecScout Enterprise anfragen | Anora Systems
+description: SpecScout Enterprise anfragen: Suchkontingent nach Ihrem Bedarf, über die API oder die Weboberfläche. Wir melden uns innerhalb von 3 Werktagen.
+nav: full
+footer: yes
+---
+    <main class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+
+        <h1 class="text-3xl md:text-4xl font-bold text-anoraBlue mb-4">SpecScout Enterprise anfragen</h1>
+        <p class="text-gray-600 leading-relaxed mb-6 lg:mb-8 max-w-3xl">
+            Sagen Sie uns, wie viele Suchen Sie brauchen und wie Sie SpecScout nutzen möchten. Wir melden uns spätestens nach 3 Werktagen mit einem passenden Angebot bei Ihnen.
+        </p>
+
+        <div class="mb-8 flex flex-col gap-3 sm:flex-row lg:hidden">
+            <a href="#anfrage" class="inline-flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-anoraBlue transition hover:border-anoraTeal hover:text-anoraTeal">Anfrage ausfüllen<i class="fa-solid fa-arrow-down text-xs text-gray-400" aria-hidden="true"></i></a>
+            <a href="#gespraech" class="inline-flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-anoraBlue transition hover:border-anoraTeal hover:text-anoraTeal"><i class="fa-solid fa-phone text-anoraBlue" aria-hidden="true"></i>Gespräch vereinbaren<i class="fa-solid fa-arrow-down text-xs text-gray-400" aria-hidden="true"></i></a>
+        </div>
+
+        <div class="grid lg:grid-cols-5 gap-8 items-start">
+
+            <section id="anfrage" class="scroll-mt-24 lg:col-span-3 bg-white p-8 md:p-10 rounded-xl shadow-sm border border-gray-100" aria-labelledby="form-title">
+                <h2 id="form-title" class="text-xl font-bold text-anoraBlue mb-6">Ihre Anfrage</h2>
+
+                <form id="enterprise-form" data-contact-form="enterprise" class="space-y-6" novalidate>
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="ef-name" class="block text-sm font-semibold text-anoraBlue mb-1">Name</label>
+                            <input id="ef-name" name="name" type="text" autocomplete="name" required maxlength="100" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-anoraTeal focus:border-anoraTeal">
+                        </div>
+                        <div>
+                            <label for="ef-email" class="block text-sm font-semibold text-anoraBlue mb-1">E-Mail</label>
+                            <input id="ef-email" name="email" type="email" autocomplete="email" required maxlength="254" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-anoraTeal focus:border-anoraTeal">
+                        </div>
+                        <div>
+                            <label for="ef-company" class="block text-sm font-semibold text-anoraBlue mb-1">Unternehmen</label>
+                            <input id="ef-company" name="company" type="text" autocomplete="organization" required maxlength="100" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-anoraTeal focus:border-anoraTeal">
+                        </div>
+                        <div>
+                            <label for="ef-volume" class="block text-sm font-semibold text-anoraBlue mb-1">Suchen pro Monat</label>
+                            <select id="ef-volume" name="volume" required aria-describedby="ef-volume-hint" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-anoraTeal focus:border-anoraTeal">
+                                <option value="">Bitte wählen</option>
+                                <option value="under-500">unter 500</option>
+                                <option value="500-2000">500 bis 2.000</option>
+                                <option value="2000-10000">2.000 bis 10.000</option>
+                                <option value="over-10000">über 10.000</option>
+                                <option value="unknown">Weiß ich noch nicht</option>
+                            </select>
+                            <p id="ef-volume-hint" class="mt-1 text-xs text-gray-500">Eine Suche ist ein Produkt mit den Spezifikationen, die Sie anfragen.</p>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="ef-cadence" class="block text-sm font-semibold text-anoraBlue mb-1">Einmalig oder laufend?</label>
+                            <select id="ef-cadence" name="cadence" required class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-anoraTeal focus:border-anoraTeal">
+                                <option value="">Bitte wählen</option>
+                                <option value="once">Einmalig: bestehenden Katalog anreichern</option>
+                                <option value="ongoing">Laufend: jeden Monat neue Produkte</option>
+                                <option value="both">Beides</option>
+                                <option value="unknown">Weiß ich noch nicht</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <fieldset>
+                        <legend class="text-sm font-semibold text-anoraBlue mb-2">Wie möchten Sie SpecScout nutzen? <span class="font-normal text-gray-500">Mehrere Antworten möglich.</span></legend>
+                        <div class="space-y-2">
+                            <label class="flex items-start gap-3 text-slate-800"><input type="checkbox" name="use" value="api" class="mt-1 h-4 w-4 shrink-0 accent-anoraTeal">Über die API</label>
+                            <label class="flex items-start gap-3 text-slate-800"><input type="checkbox" name="use" value="interface" class="mt-1 h-4 w-4 shrink-0 accent-anoraTeal">In der Weboberfläche</label>
+                            <label class="flex items-start gap-3 text-slate-800"><input type="checkbox" name="use" value="service" class="mt-1 h-4 w-4 shrink-0 accent-anoraTeal">Sie verarbeiten unsere Produktliste für uns</label>
+                            <label class="flex items-start gap-3 text-slate-800"><input type="checkbox" name="use" value="unknown" data-exclusive class="mt-1 h-4 w-4 shrink-0 accent-anoraTeal">Weiß ich noch nicht</label>
+                        </div>
+                    </fieldset>
+
+                    <div>
+                        <label for="ef-account" class="block text-sm font-semibold text-anoraBlue mb-1">E-Mail-Adresse Ihres SpecScout-Kontos</label>
+                        <input id="ef-account" name="account" type="email" autocomplete="email" required maxlength="254" aria-describedby="ef-account-hint" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-anoraTeal focus:border-anoraTeal disabled:bg-gray-100 disabled:text-gray-400">
+                        <p id="ef-account-hint" class="mt-1 text-xs text-gray-500">Damit wir das Enterprise-Kontingent Ihrem bestehenden Konto geben können.</p>
+                        <label class="mt-3 flex items-start gap-3 text-slate-800"><input type="checkbox" name="no_account" class="mt-1 h-4 w-4 shrink-0 accent-anoraTeal">Ich habe noch kein SpecScout-Konto</label>
+                    </div>
+
+                    <fieldset>
+                        <legend class="text-sm font-semibold text-gray-500 mb-2">Optional</legend>
+                        <div class="space-y-5">
+                            <div>
+                                <label for="ef-categories" class="block text-sm font-semibold text-anoraBlue mb-1">Für welche Produktkategorien möchten Sie SpecScout voraussichtlich nutzen?</label>
+                                <textarea id="ef-categories" name="categories" rows="4" maxlength="1000" placeholder="Smartphone&#10;Kühlschrank&#10;Rasenmäher" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-anoraTeal focus:border-anoraTeal"></textarea>
+                            </div>
+                            <div>
+                                <label for="ef-message" class="block text-sm font-semibold text-anoraBlue mb-1">Nachricht</label>
+                                <textarea id="ef-message" name="message" rows="4" maxlength="3000" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-anoraTeal focus:border-anoraTeal"></textarea>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+                        <label for="ef-website">Website</label>
+                        <input id="ef-website" name="website" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+                    <p class="sr-only" aria-live="polite" data-live></p>
+                    <div class="hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert" data-error>
+                        <p class="flex gap-2"><i class="fa-solid fa-circle-exclamation mt-0.5" aria-hidden="true"></i><span data-error-text="failed">Ihre Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es noch einmal oder schicken Sie sie per E-Mail.</span><span data-error-text="busy" class="hidden">Gerade erreichen uns sehr viele Nachrichten. Bitte schicken Sie Ihre Anfrage per E-Mail oder versuchen Sie es später noch einmal.</span><span data-error-text="wait" class="hidden">Gerade erreichen uns sehr viele Nachrichten. Sie können wieder senden, sobald der Zähler am Button abgelaufen ist, oder Ihre Anfrage gleich per E-Mail schicken.</span><span data-error-text="tooLong" class="hidden">Ihre Anfrage ist um <span data-over></span> zu lang. Bitte kürzen Sie Ihre Nachricht oder die Liste der Produktkategorien oder schicken Sie die Anfrage per E-Mail.</span></p>
+                        <a href="mailto:info@anora-systems.com" data-action="mail" class="inline-block mt-2 ml-6 font-semibold text-red-700 underline hover:text-red-900">Per E-Mail senden</a>
+                    </div>
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                        <button type="submit" data-submit class="inline-flex w-full items-center justify-center gap-2 sm:w-auto bg-anoraOrange hover:bg-orange-600 text-white px-6 py-3 rounded-md font-bold transition shadow-md disabled:opacity-60 disabled:cursor-wait aria-disabled:cursor-not-allowed aria-disabled:hover:bg-anoraOrange focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-anoraOrange">
+                            Anfrage senden
+                        </button>
+                        <p class="text-sm text-gray-500">Wir melden uns innerhalb von 3 Werktagen.</p>
+                    </div>
+                </form>
+
+                <div class="hidden text-center py-6" data-done="sent">
+                    <div class="w-14 h-14 mx-auto rounded-full bg-anoraTeal/10 text-anoraTeal flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
+                    <h3 tabindex="-1" data-heading class="text-xl font-bold text-anoraBlue focus:outline-none">Vielen Dank!</h3>
+                    <p class="text-gray-600 leading-relaxed mt-2">Ihre Anfrage ist bei uns. Wir melden uns innerhalb von 3 Werktagen per E-Mail an <span class="font-semibold text-anoraBlue" data-done-email></span>.</p>
+                </div>
+                <div class="hidden text-center py-6" data-done="mail">
+                    <div class="w-14 h-14 mx-auto rounded-full bg-anoraTeal/10 text-anoraTeal flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-envelope" aria-hidden="true"></i></div>
+                    <h3 tabindex="-1" data-heading class="text-xl font-bold text-anoraBlue focus:outline-none">Fast geschafft</h3>
+                    <p class="text-gray-600 leading-relaxed mt-2">Ihr E-Mail-Programm öffnet sich mit Ihrer Anfrage. Senden Sie die E-Mail ab, dann melden wir uns innerhalb von 3 Werktagen bei Ihnen.</p>
+                    <p class="text-sm text-gray-500 mt-3">Falls sich nichts öffnet, schreiben Sie uns an info@anora-systems.com.</p>
+                </div>
+
+                <p class="text-xs text-gray-500 leading-relaxed mt-6 pt-6 border-t border-gray-100">
+                    Wir nutzen Ihre Angaben nur, um Ihre Anfrage zu beantworten und Ihnen ein Angebot zu machen. Mehr dazu in unserer <a href="datenschutz#website" class="text-anoraTeal hover:underline">Datenschutzerklärung</a>.
+                </p>
+            </section>
+
+            <div class="lg:col-span-2 space-y-8">
+                <section class="bg-white p-8 md:p-10 rounded-xl shadow-sm border border-gray-100" aria-labelledby="includes-title">
+                    <h2 id="includes-title" class="text-xl font-bold text-anoraBlue">Was Enterprise umfasst</h2>
+                    <ul class="mt-5 space-y-3 text-sm leading-relaxed text-gray-600">
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Suchkontingent nach Ihrem Bedarf</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>KI-Assistent, der Ihre Spezifikationen entwirft und prüft</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Mehrere Nutzerkonten in einem Vertrag</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Persönlicher Support</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Auf Wunsch verarbeiten wir Ihre Produktliste für Sie</li>
+                    </ul>
+                    <p class="mt-5 text-sm leading-relaxed text-gray-600">Enterprise vereinbaren wir in einem Einzelvertrag; Kontingent und Preis stehen im Angebot.</p>
+                </section>
+
+                <section id="gespraech" class="scroll-mt-24 bg-white p-8 md:p-10 rounded-xl shadow-sm border border-gray-100" aria-labelledby="call-title">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-12 h-12 bg-anoraBlue/10 text-anoraBlue rounded-lg flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                        </div>
+                        <h2 id="call-title" class="text-xl font-bold text-anoraBlue">Fragen? Vereinbaren Sie einen Termin</h2>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed mb-6">In 20 Minuten klären wir, was Sie brauchen, und schauen gemeinsam, ob SpecScout zu Ihrem Katalog passt. Nennen Sie uns zwei oder drei Termine; wir bestätigen einen davon per E-Mail.</p>
+                    <button type="button" data-call-scheduler data-call-topic="Enterprise" aria-haspopup="dialog" class="inline-flex w-full items-center justify-center gap-2 sm:w-auto bg-anoraBlue hover:bg-anoraTeal text-white px-6 py-3 rounded-md font-bold transition shadow-md">
+                        Gespräch anfragen
+                    </button>
+                </section>
+            </div>
+
+        </div>
+
+        <p class="text-sm text-gray-500 leading-relaxed mt-8">
+            Andere Fragen? Schreiben Sie uns über die <a href="contact" class="text-anoraTeal hover:underline">Kontaktseite</a>.
+        </p>
+    </main>
+
+
+    <script src="js/contact-api.js"></script>
+    <script src="js/contact-form.js"></script>
+    <script src="js/call-slots.js"></script>
+    <script src="js/call-scheduler.js"></script>

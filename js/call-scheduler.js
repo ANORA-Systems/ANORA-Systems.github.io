@@ -16,6 +16,10 @@
 //   subject: "Call request from Jane Doe"
 //   message: "You've received a call request from Jane Doe.\n\nProposed times, ...\n- Wed 14 Oct 2026, 09:00 (03:00 their time)\n..."
 // "their time" appears only when the visitor's clock differs from ours.
+// The data-call-topic of the button that opened the dialog (the Enterprise
+// pages: "Enterprise") is added to every form of the request: in brackets
+// to the team's ("Call request (Enterprise) from Jane Doe") and in front of
+// the email fallback's subject ("Enterprise call request (20 minutes)").
 // On any failure the dialog offers to send the request by email instead, in
 // the visitor's words and page language (mailLines()). When the hourly limit
 // is used up and the backend says how long to wait, the send button stays off
@@ -28,7 +32,7 @@
     // Office hours and slot times (js/call-slots.js). The texts below say
     // "20 minutes" and "9 to 17", so change them together with OFFICE.
     if (!window.AnoraCallSlots || !window.AnoraContactApi) return;
-    const { send, waiting, startWait, onWait, holdButton, announce: announceTo, keepMailtoCurrent } = window.AnoraContactApi;
+    const { send, characters, waiting, startWait, onWait, holdButton, announce: announceTo, keepMailtoCurrent } = window.AnoraContactApi;
     const { OFFICE, dayKey, keyDate, officeClock, officeOffset, buildSlots } = window.AnoraCallSlots;
 
     const TEXT = {
@@ -76,6 +80,7 @@
             sending: 'Wird gesendet …',
             error: 'Ihre Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es noch einmal oder schicken Sie sie per E-Mail.',
             busy: 'Gerade erreichen uns sehr viele Anfragen. Bitte schicken Sie Ihre per E-Mail oder versuchen Sie es später noch einmal.',
+            tooLong: (n) => `Ihre Anfrage ist um ${characters(n, 'de')} zu lang. Bitte kürzen Sie Ihre Nachricht oder schicken Sie die Anfrage per E-Mail.`,
             wait: 'Gerade erreichen uns sehr viele Anfragen. Sie können wieder senden, sobald der Zähler am Button abgelaufen ist, oder Ihre Anfrage gleich per E-Mail schicken.',
             waiting: (time) => `Erneut senden in ${time}`,
             ready: 'Sie können Ihre Anfrage jetzt wieder senden.',
@@ -85,7 +90,7 @@
             mailTitle: 'Fast geschafft',
             mailText: 'Ihr E-Mail-Programm öffnet sich mit Ihrer Anfrage. Senden Sie die E-Mail ab, dann bestätigen wir einen Ihrer Termine.',
             mailNote: 'Falls sich nichts öffnet, schreiben Sie uns an info@anora-systems.com.',
-            mailSubject: 'Gesprächsanfrage (20 Minuten)',
+            mailSubject: (topic) => `${topic ? `${topic}-` : ''}Gesprächsanfrage (20 Minuten)`,
             teamLanguage: 'German',
             mailIntro: ['Hallo Anora-Team,', '', 'ich möchte ein 20-minütiges Gespräch zu SpecScout vereinbaren. Diese Termine passen mir:', ''],
             mailOffice: (time) => `(${time} Uhr deutscher Zeit)`,
@@ -135,6 +140,7 @@
             sending: 'Sending …',
             error: 'Your request could not be sent just now. Please try again or send it by email.',
             busy: 'We are receiving a lot of requests right now. Please send yours by email or try again later.',
+            tooLong: (n) => `Your request is ${characters(n, 'en')} too long. Please shorten your message or send the request by email.`,
             wait: 'We are receiving a lot of requests right now. You can send again once the timer on the button runs out, or send yours by email now.',
             waiting: (time) => `Send again in ${time}`,
             ready: 'You can send your request again now.',
@@ -144,7 +150,7 @@
             mailTitle: 'Almost done',
             mailText: 'Your email program opens with your request. Send the email and we will confirm one of your times.',
             mailNote: 'If nothing opens, write to us at info@anora-systems.com.',
-            mailSubject: 'Call request (20 minutes)',
+            mailSubject: (topic) => `${topic ? `${topic} call` : 'Call'} request (20 minutes)`,
             teamLanguage: 'English',
             mailIntro: ['Hello Anora team,', '', "I'd like to book a 20-minute call about SpecScout. These times suit me:", ''],
             mailOffice: (time) => `(${time} German time)`,
@@ -154,6 +160,10 @@
 
     const triggers = document.querySelectorAll('[data-call-scheduler]');
     if (!triggers.length || typeof HTMLDialogElement !== 'function') return;
+    // The topic of the button that opened the dialog, set in open().
+    let topic = '';
+    // " (Enterprise)" after "call request" in the team's subject and first line.
+    const topicNote = () => (topic ? ` (${topic})` : '');
 
     const t = TEXT[document.documentElement.lang.toLowerCase().startsWith('de') ? 'de' : 'en'];
     const format = (options) => new Intl.DateTimeFormat(t.locale, options);
@@ -577,6 +587,7 @@
 
     function open(trigger) {
         opener = trigger;
+        topic = trigger.dataset.callTopic || '';
         if (step === 3) reset();
         refreshSlots();
         showStep(picks.length || step === 1 ? step : 1);
@@ -604,7 +615,7 @@
 
     // The request as our team reads it: who asked, when, their message, then their details.
     function teamLines(data) {
-        const lines = [`You've received a call request from ${data.name}.`, '', `Proposed times, ${OFFICE.duration} minutes each, in German time:`];
+        const lines = [`You've received a call request${topicNote()} from ${data.name}.`, '', `Proposed times, ${OFFICE.duration} minutes each, in German time:`];
         picks.forEach((ts) => {
             let line = `- ${fmtTeamDay.format(ts)}, ${fmtTeamTime.format(ts)}`;
             if (!sameClockAsOffice) {
@@ -643,7 +654,7 @@
     }
 
     function mailto(data) {
-        return `mailto:${EMAIL}?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(mailLines(data).join('\r\n'))}`;
+        return `mailto:${EMAIL}?subject=${encodeURIComponent(t.mailSubject(topic))}&body=${encodeURIComponent(mailLines(data).join('\r\n'))}`;
     }
 
     function finish(byMail, data) {
@@ -693,7 +704,7 @@
         el.error.classList.add('hidden');
         setSending(true);
         const result = await send({
-            subject: `Call request from ${data.name}`,
+            subject: `Call request${topicNote()} from ${data.name}`,
             message: teamLines(data).join('\n'),
             senderEmail: data.email,
             website: data.website,
@@ -709,7 +720,10 @@
         }
         // A wait the contact form started while this request ran keeps its message.
         if (waiting()) return;
-        el.errorText.textContent = result.status === 'busy' ? t.busy : t.error;
+        // 'tooLong' cannot happen today (the fields keep the request below the
+        // backend's limit); handled so a longer field or a lower limit still
+        // gets a clear message.
+        el.errorText.textContent = result.status === 'busy' ? t.busy : result.status === 'tooLong' ? t.tooLong(result.over) : t.error;
         el.error.classList.remove('hidden');
     }
 
