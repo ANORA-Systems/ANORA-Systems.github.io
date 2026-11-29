@@ -38,6 +38,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import math
 import os
 import platform
 import re
@@ -514,6 +515,8 @@ def listing_context(lang: str) -> dict:
 # The numbers of /benchmark, written by _tools/make_benchmark.py from a benchmark export; the
 # text around them is in benchmark.html and en/benchmark.html.
 BENCHMARK_FILE = REPO / "_build" / "benchmark.json"
+# The number of products the hero's time calculator shows first (and without JavaScript).
+CALC_DEFAULT = 100
 BENCHMARK_TEXT = {
     "de": {"below": "unter {x}", "values": "{n} Werte", "points": "Punkte", "ideal": "ideal: angegeben = richtig",
            "x_axis": "Angegebene Konfidenz (Ø je Band)", "y_axis": "Tatsächlich richtig", "all_values": "{share} aller Werte",
@@ -546,6 +549,33 @@ def benchmark_data() -> dict:
 def format_decimal(number: float, digits: int, lang: str) -> str:
     text = f"{number:,.{digits}f}"
     return text.translate(str.maketrans(",.", ".,")) if lang == "de" else text
+
+
+def _calc_number(value: float, digits: int, lang: str) -> str:
+    """A number as Intl.NumberFormat writes it with up to `digits` decimals (no trailing zero)."""
+    value = math.floor(value * 10 ** digits + 0.5) / 10 ** digits
+    text = format_decimal(value, digits, lang)
+    return text[: -(digits + 1)] if digits and value == int(value) else text
+
+
+def calc_duration(seconds: float, lang: str) -> str:
+    """The time calculator's durations, as js/time-calculator.js writes them: change both together."""
+    if seconds < 90:
+        return f"{_calc_number(seconds, 1, lang)} s"
+    if seconds < 3600:
+        return f"~{_calc_number(seconds / 60, 0, lang)} min"
+    hours = seconds / 3600
+    return f"~{_calc_number(hours, 1 if hours < 10 else 0, lang)} h"
+
+
+def calc_working_days(seconds: float, lang: str) -> str:
+    """"≈ 4,8 Arbeitstage" (8-hour days) from one full day on, else ""; as in js/time-calculator.js."""
+    days = seconds / 3600 / 8
+    if days < 1:
+        return ""
+    text = _calc_number(days, 1 if days < 10 else 0, lang)
+    word = {"de": ("Arbeitstag", "Arbeitstage"), "en": ("working day", "working days")}[lang][text != "1"]
+    return f"≈ {text} {word}"
 
 
 def format_percent(share: float, lang: str, digits: int = 1) -> str:
@@ -689,6 +719,17 @@ def benchmark_context(lang: str) -> dict:
         "manual_minutes": count(round(timing["manual_minutes"])),
         "manual_100_hours": count(round(timing["manual_100_hours"])),
         "max_review_minutes": count(round(timing["max_review_minutes"])),
+        # The hero's time calculator (js/time-calculator.js): raw figures for the script and
+        # its values for CALC_DEFAULT products, shown before the script runs.
+        "calc_seconds": repr(timing["specscout_seconds"]),
+        "calc_parallel": str(timing["parallel"]),
+        "calc_manual_minutes": f"{timing['manual_minutes']:.4f}",
+        "calc_default": str(CALC_DEFAULT),
+        "calc_ss": calc_duration(math.ceil(CALC_DEFAULT / timing["parallel"]) * timing["specscout_seconds"], lang),
+        "calc_manual": calc_duration(CALC_DEFAULT * timing["manual_minutes"] * 60, lang),
+        "calc_days": calc_working_days(CALC_DEFAULT * timing["manual_minutes"] * 60, lang),
+        # the SpecScout bar's width in % of the manual bar, as barPercent() in the script
+        "calc_bar": f"{math.ceil(CALC_DEFAULT / timing['parallel']) * timing['specscout_seconds'] / (CALC_DEFAULT * timing['manual_minutes'] * 60) * 100:.3f}",
         "bands": bands,
         "chart": calibration_chart(bands, lang),
         "small_min": count(min(small)) if small else "",

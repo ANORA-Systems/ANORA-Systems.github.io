@@ -9,44 +9,66 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
     <main>
 
     <header class="bg-anoraBlue text-white">
-        <div class="mx-auto flex max-w-[75rem] flex-col items-center gap-5 px-4 py-16 text-center sm:px-6 md:pb-[88px] md:pt-24">
-            <p class="text-[13px] font-semibold uppercase tracking-[0.12em] text-anoraTeal">Benchmark</p>
-            <h1 class="max-w-[960px] text-4xl font-extrabold leading-[1.1] tracking-tight md:text-[50px]">Gleiche Qualität wie manuelle Recherche. In Minuten statt Stunden.</h1>
-            <p class="max-w-[760px] text-lg leading-relaxed text-onBlue md:text-[19px]">Wir haben SpecScout an {{ bench.products }} aktuellen Produkten aus {{ bench.categories }} Kategorien gemessen und jede einzelne Spezifikation mit einer KI-assistierten manuellen Recherche verglichen: Zu jeder Spezifikation gab es einen KI-Vorschlag und passende Quellseiten.</p>
-            <p class="mt-1.5 text-sm text-onBlue">Messung vom {{ bench.measured }}</p>
+        <div class="mx-auto grid max-w-[75rem] grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 md:pb-20 md:pt-[88px] lg:grid-cols-2 lg:gap-14">
+            <div class="flex min-w-0 flex-col gap-5">
+                <p class="text-[13px] font-semibold uppercase tracking-[0.12em] text-anoraTeal">Benchmark</p>
+                <h1 class="text-4xl font-extrabold leading-[1.1] tracking-tight md:text-[50px]">Gleiche Qualität wie manuelle Recherche. In Minuten statt Stunden.</h1>
+                <p class="text-lg leading-relaxed text-onBlue md:text-[19px]">Wir haben SpecScout an {{ bench.products }} aktuellen Produkten aus {{ bench.categories }} Kategorien gemessen und jede einzelne Spezifikation mit einer KI-assistierten manuellen Recherche verglichen: Zu jeder Spezifikation gab es einen KI-Vorschlag und passende Quellseiten.</p>
+                <p class="text-sm text-onBlue">Messung vom {{ bench.measured }}</p>
+            </div>
+
+            <!-- Time calculator: js/time-calculator.js; without JavaScript it shows the values for {{ bench.calc_default }} products -->
+            <div class="min-w-0 rounded-xl border border-white/20 bg-white/10 p-6 shadow-2xl backdrop-blur-sm" data-time-calculator data-seconds="{{ bench.calc_seconds }}" data-parallel="{{ bench.calc_parallel }}" data-manual-minutes="{{ bench.calc_manual_minutes }}">
+                <div class="mb-5 flex items-center justify-between gap-3">
+                    <div class="flex gap-2" aria-hidden="true">
+                        <span class="h-3 w-3 rounded-full bg-red-500"></span>
+                        <span class="h-3 w-3 rounded-full bg-yellow-500"></span>
+                        <span class="h-3 w-3 rounded-full bg-green-500"></span>
+                    </div>
+                    <p class="text-xs text-onBlueMuted">SpecScout · Zeitrechner</p>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <label for="calc-count" class="flex flex-wrap items-baseline gap-x-2.5 gap-y-2 text-[22px] font-bold leading-snug">
+                        <span>Zeitaufwand für</span>
+                        <input id="calc-count" data-count type="number" inputmode="numeric" min="1" max="100000" step="1" value="{{ bench.calc_default }}" class="h-11 w-32 rounded-lg border border-white/35 bg-anoraBlue/60 px-3 text-right text-[22px] font-bold tabular-nums text-white [appearance:textfield] focus:outline-none focus-visible:ring-2 focus-visible:ring-anoraTeal [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
+                        <span>Produkte</span>
+                    </label>
+                    <div class="flex flex-wrap gap-2" role="group" aria-label="Schnellauswahl">
+                        <button type="button" data-preset="10" aria-pressed="false" class="h-9 rounded-full border border-white/30 px-3.5 text-sm font-semibold tabular-nums text-onBlue transition hover:border-white hover:text-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-anoraBlue">10</button>
+                        <button type="button" data-preset="100" aria-pressed="true" class="h-9 rounded-full border border-white/30 px-3.5 text-sm font-semibold tabular-nums text-onBlue transition hover:border-white hover:text-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-anoraBlue">100</button>
+                        <button type="button" data-preset="500" aria-pressed="false" class="h-9 rounded-full border border-white/30 px-3.5 text-sm font-semibold tabular-nums text-onBlue transition hover:border-white hover:text-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-anoraBlue">500</button>
+                        <button type="button" data-preset="1000" aria-pressed="false" class="h-9 rounded-full border border-white/30 px-3.5 text-sm font-semibold tabular-nums text-onBlue transition hover:border-white hover:text-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-anoraBlue">1.000</button>
+                        <button type="button" data-preset="5000" aria-pressed="false" class="h-9 rounded-full border border-white/30 px-3.5 text-sm font-semibold tabular-nums text-onBlue transition hover:border-white hover:text-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-anoraBlue">5.000</button>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-col gap-4" aria-live="polite">
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-baseline justify-between gap-3">
+                            <span class="text-[15px] font-semibold">Mit SpecScout</span>
+                            <span class="text-[30px] font-extrabold leading-none tracking-tight tabular-nums text-[#5FD3C9]" data-out="specscout">{{ bench.calc_ss }}</span>
+                        </div>
+                        <div class="h-3 rounded-full bg-white/10" aria-hidden="true"><div class="h-3 rounded-full bg-anoraTeal" style="width: max(4px, {{ bench.calc_bar }}%)" data-out="bar"></div></div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-baseline justify-between gap-3">
+                            <span class="text-[15px] font-semibold">Per Hand</span>
+                            <span class="flex flex-wrap items-baseline justify-end gap-x-2.5">
+                                <span class="text-[13px] tabular-nums text-onBlueMuted" data-out="days">{{ bench.calc_days }}</span>
+                                <span class="text-[30px] font-extrabold leading-none tracking-tight tabular-nums" data-out="manual">{{ bench.calc_manual }}</span>
+                            </span>
+                        </div>
+                        <div class="h-3 rounded-full bg-onBlue" aria-hidden="true"></div>
+                    </div>
+                </div>
+
+                <p class="mt-6 flex items-start gap-3 rounded-[10px] border border-[#5FD3C9]/35 bg-anoraTeal/15 px-4 py-3.5 text-[15px] leading-normal"><i data-lucide="shield-check" class="mt-0.5 h-5 w-5 shrink-0 text-[#5FD3C9]"></i><span><strong class="font-bold">Gleiche Qualität:</strong> {{ bench.found_ss }} der dokumentierten Spezifikationen gefunden, per Hand {{ bench.found_man }}.</span></p>
+
+                <p class="mt-5 text-xs leading-normal text-onBlueMuted">Mit SpecScout: im Test {{ bench.seconds_exact }} s pro Produkt, bis zu {{ bench.parallel }} Produkte gleichzeitig, z. B. mit der <a href="{{ bench.batch_url }}" class="text-[#5FD3C9] underline-offset-2 hover:text-white hover:underline">Batch-Suche</a>. Per Hand: KI-assistierte Recherche, im Test {{ bench.manual_minutes }} min pro Produkt, ein Produkt nach dem anderen. Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
+            </div>
         </div>
     </header>
-
-    <section class="border-b border-gray-200 bg-white" aria-label="Ergebnisse auf einen Blick">
-        <div class="mx-auto flex max-w-[75rem] flex-col gap-6 px-4 pb-9 pt-11 sm:px-6">
-            <div class="grid grid-cols-2 gap-y-6 lg:grid-cols-4 lg:divide-x lg:divide-gray-200">
-                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
-                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.found_ss }}</p>
-                    <p class="text-sm text-gray-700">der dokumentierten Spezifikationen gefunden</p>
-                    <p class="text-[13px] tabular-nums text-gray-500">Manuelle Recherche: {{ bench.found_man }}</p>
-                </div>
-                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
-                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.wrong_ss }}</p>
-                    <p class="text-sm text-gray-700">der Antworten vollständig falsch</p>
-                    <p class="text-[13px] tabular-nums text-gray-500">Manuelle Recherche: {{ bench.wrong_man }}</p>
-                </div>
-                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
-                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.seconds }} s<sup class="text-[15px] text-anoraTealHover">*</sup></p>
-                    <p class="text-sm text-gray-700">pro Produkt</p>
-                    <p class="text-[13px] tabular-nums text-gray-500">Manuelle Recherche: ~{{ bench.manual_minutes }} min</p>
-                </div>
-                <div class="flex flex-col items-center gap-1 px-3 text-center lg:px-5">
-                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">~{{ bench.ss_100_minutes }} min<sup class="text-[15px] text-anoraTealHover">**</sup></p>
-                    <p class="text-sm text-gray-700">für 100 Produkte</p>
-                    <p class="text-[13px] tabular-nums text-gray-500">Manuelle Recherche: ~{{ bench.manual_100_hours }} h</p>
-                </div>
-            </div>
-            <div class="flex flex-col items-center gap-1 text-center text-xs leading-normal text-gray-500">
-                <p>* Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
-                <p>** Bei paralleler Recherche mit {{ bench.parallel }} Produkten gleichzeitig, z. B. mithilfe der <a href="{{ bench.batch_url }}" class="font-medium text-anoraTealHover hover:underline">Batch-Suche</a>. Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
-            </div>
-        </div>
-    </section>
 
     <section class="bg-white py-14 md:py-20">
         <div class="mx-auto flex max-w-[75rem] flex-col gap-7 px-4 sm:px-6">
@@ -312,3 +334,5 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
     </section>
 
     </main>
+
+    <script src="{{ root }}js/time-calculator.js"></script>

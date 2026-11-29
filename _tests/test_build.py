@@ -145,6 +145,27 @@ class BenchmarkTest(unittest.TestCase):
                 self.assertIn('downloads/specscout-benchmark.csv"', html)
         self.assertTrue((SITE / "downloads" / "specscout-benchmark.csv").is_file())
 
+    def test_the_time_calculator_starts_with_the_scripts_values(self) -> None:
+        # The same cases as _tests/time-calculator.test.js: what the build writes before the
+        # script runs must read exactly as what js/time-calculator.js writes.
+        self.assertEqual(build.calc_duration(18.5, "de"), "18,5 s")
+        self.assertEqual(build.calc_duration(37, "de"), "37 s")
+        self.assertEqual(build.calc_duration(90, "de"), "~2 min")
+        self.assertEqual(build.calc_duration(3600, "de"), "~1 h")
+        self.assertEqual(build.calc_duration(5 * 3600 + 900, "en"), "~5.3 h")
+        self.assertEqual(build.calc_duration(5000 * 23.0135 * 60, "en"), "~1,918 h")
+        self.assertEqual(build.calc_working_days(7.9 * 3600, "de"), "")
+        self.assertEqual(build.calc_working_days(8 * 3600, "en"), "≈ 1 working day")
+        self.assertEqual(build.calc_working_days(100 * 23.0135 * 60, "de"), "≈ 4,8 Arbeitstage")
+        for page, lang in (("benchmark.html", "de"), ("en/benchmark.html", "en")):
+            with self.subTest(page=page):
+                html = (SITE / page).read_text(encoding="utf-8")
+                context = build.benchmark_context(lang)
+                self.assertIn("data-time-calculator", html)
+                self.assertIn(f'data-out="specscout">{context["calc_ss"]}<', html)
+                self.assertIn(f'data-out="manual">{context["calc_manual"]}<', html)
+                self.assertIn("js/time-calculator.js", html)
+
     def test_the_csv_leaves_out_the_customers_products(self) -> None:
         import csv
         import importlib.util
