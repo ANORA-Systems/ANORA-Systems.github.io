@@ -78,6 +78,7 @@
             sending: 'Wird gesendet …',
             error: 'Ihre Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es noch einmal oder schicken Sie sie per E-Mail.',
             busy: 'Gerade erreichen uns sehr viele Anfragen. Bitte schicken Sie Ihre per E-Mail oder versuchen Sie es später noch einmal.',
+            tooLong: (n) => `Ihre Anfrage ist um ${n} Zeichen zu lang. Bitte kürzen Sie Ihre Nachricht oder schicken Sie die Anfrage per E-Mail.`,
             wait: 'Gerade erreichen uns sehr viele Anfragen. Sie können wieder senden, sobald der Zähler am Button abgelaufen ist, oder Ihre Anfrage gleich per E-Mail schicken.',
             waiting: (time) => `Erneut senden in ${time}`,
             ready: 'Sie können Ihre Anfrage jetzt wieder senden.',
@@ -137,6 +138,7 @@
             sending: 'Sending …',
             error: 'Your request could not be sent just now. Please try again or send it by email.',
             busy: 'We are receiving a lot of requests right now. Please send yours by email or try again later.',
+            tooLong: (n) => `Your request is ${n === 1 ? '1 character' : `${n} characters`} too long. Please shorten your message or send the request by email.`,
             wait: 'We are receiving a lot of requests right now. You can send again once the timer on the button runs out, or send yours by email now.',
             waiting: (time) => `Send again in ${time}`,
             ready: 'You can send your request again now.',
@@ -712,7 +714,7 @@
         }
         // A wait the contact form started while this request ran keeps its message.
         if (waiting()) return;
-        el.errorText.textContent = result.status === 'busy' ? t.busy : t.error;
+        el.errorText.textContent = result.status === 'busy' ? t.busy : result.status === 'tooLong' ? t.tooLong(result.over) : t.error;
         el.error.classList.remove('hidden');
     }
 

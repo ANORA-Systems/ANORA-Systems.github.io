@@ -175,6 +175,19 @@ class PagesTest(unittest.TestCase):
                 self.assertTrue((SITE / "media" / f"social-share-{lang}.png").is_file())
                 self.assertEqual(re.findall(r'<meta property="og:url" content="([^"]+)">', html), [build.url_of(relative)])
 
+    def test_every_contact_form_has_a_text_for_each_error(self) -> None:
+        # js/contact-form.js showError() shows the [data-error-text] of the kind
+        # send() answered and writes the count into the tooLong text's
+        # [data-over]. A page without one would show an empty box, or none.
+        kinds = ["failed", "busy", "wait", "tooLong"]
+        pages = [p for p in sorted(SITE.rglob("*.html")) if "data-contact-form" in p.read_text(encoding="utf-8")]
+        self.assertEqual(len(pages), 4, [p.relative_to(SITE).as_posix() for p in pages])
+        for page in pages:
+            with self.subTest(page=page.relative_to(SITE).as_posix()):
+                html = page.read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r'data-error-text="(\w+)"', html), kinds)
+                self.assertRegex(html, r'data-error-text="tooLong"[^>]*>[^<]*<span data-over></span>')
+
     def test_structured_data_is_valid_json(self) -> None:
         for page in SITE.rglob("*.html"):
             for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.read_text(encoding="utf-8"), re.S):

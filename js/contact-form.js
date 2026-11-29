@@ -11,9 +11,11 @@
 // account's address is given unless "no account yet" is ticked.
 //
 // On any failure the form shows an error with a link that opens the visitor's
-// email program with the same message instead. When the hourly limit is used
-// up and the backend says how long to wait, the send button stays off and
-// counts down (m:ss) until the visitor may send again.
+// email program with the same message instead. A mail longer than the
+// backend takes is not sent; the error says by how many characters to
+// shorten it. When the hourly limit is used up and the backend says how long
+// to wait, the send button stays off and counts down (m:ss) until the visitor
+// may send again.
 (function () {
     'use strict';
 
@@ -29,6 +31,7 @@
             email: 'E-Mail',
             labels: { company: 'Unternehmen', shop: 'Shopsystem', catalog: 'Katalogumfang' },
             invalidEmail: 'Ungültige E-Mail-Adresse',
+            characters: (n) => `${n} Zeichen`,
             sending: 'Wird gesendet …',
             waiting: (time) => `Erneut senden in ${time}`,
             ready: 'Sie können Ihre Nachricht jetzt wieder senden.',
@@ -49,6 +52,7 @@
             email: 'Email',
             labels: { company: 'Company', shop: 'Shop system', catalog: 'Catalog size' },
             invalidEmail: 'Invalid email',
+            characters: (n) => (n === 1 ? '1 character' : `${n} characters`),
             sending: 'Sending …',
             waiting: (time) => `Send again in ${time}`,
             ready: 'You can send your message again now.',
@@ -136,9 +140,12 @@
         return `mailto:${EMAIL}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(bodyLines(data).join('\r\n'))}`;
     }
 
-    // kind: 'failed', 'busy' (limit used up, no time known) or 'wait' (limit
-    // used up, the button counts down).
-    function showError(kind) {
+    // kind: 'failed', 'busy' (limit used up, no time known), 'wait' (limit
+    // used up, the button counts down) or 'tooLong' (the mail would be longer
+    // than the backend takes by `over` characters, shown in its [data-over]).
+    // Every form page carries a text for each kind (_tests/test_build.py).
+    function showError(kind, over) {
+        if (kind === 'tooLong') form.querySelector('[data-error-text="tooLong"] [data-over]').textContent = t.characters(over);
         el.errorTexts.forEach((node) => {
             node.classList.toggle('hidden', node.dataset.errorText !== kind);
         });
@@ -206,7 +213,7 @@
         // A wait, new or started by the call scheduler while this request ran,
         // keeps its message rather than the one for this request.
         if (result.status === 'busy' && result.retryAfter) startWait(result.retryAfter);
-        else if (!waiting()) showError(result.status);
+        else if (!waiting()) showError(result.status, result.over);
     }
 
     form.addEventListener('submit', submit);

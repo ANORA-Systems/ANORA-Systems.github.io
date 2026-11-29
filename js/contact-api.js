@@ -28,6 +28,10 @@
 
     const ENDPOINT = 'https://api.anora-systems.com/api/v1/contact';
     const SUBJECT_MAX_LENGTH = 200;
+    // The backend's limit on the message, in characters as Python counts them
+    // (code points, so an emoji counts once). Kept here only: the forms ask
+    // send() and show its 'tooLong' answer instead of knowing the number.
+    const MESSAGE_MAX_LENGTH = 5000;
     // The backend sends the mail while the request waits.
     const TIMEOUT = 20000;
 
@@ -49,9 +53,13 @@
     }
 
     // POSTs one message. Resolves to { status: 'sent' }, { status: 'busy',
-    // retryAfter } (retryAfter in seconds or null) or { status: 'failed' };
-    // offline, blocked and timed-out requests count as failed. Never rejects.
+    // retryAfter } (retryAfter in seconds or null), { status: 'tooLong', over }
+    // (over: characters past the limit; nothing is sent, since the backend
+    // would refuse it) or { status: 'failed' }; offline, blocked and timed-out
+    // requests count as failed. Never rejects.
     async function send({ subject, message, senderEmail, website }) {
+        const length = Array.from(message).length;
+        if (length > MESSAGE_MAX_LENGTH) return { status: 'tooLong', over: length - MESSAGE_MAX_LENGTH };
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), TIMEOUT);
         try {
@@ -193,7 +201,7 @@
         setTimeout(() => { node.textContent = text; }, 50);
     }
 
-    const api = { ENDPOINT, retryAfterSeconds, clock, send, countdown, waiting, startWait, onWait, holdButton, announce, keepMailtoCurrent };
+    const api = { ENDPOINT, MESSAGE_MAX_LENGTH, retryAfterSeconds, clock, send, countdown, waiting, startWait, onWait, holdButton, announce, keepMailtoCurrent };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.AnoraContactApi = api;
 })(typeof window !== 'undefined' ? window : globalThis);
