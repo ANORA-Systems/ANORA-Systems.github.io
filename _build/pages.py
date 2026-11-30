@@ -139,7 +139,7 @@ STRINGS = {
 # The full menu, in order. Each key is also its label's key in STRINGS ("<key>_nav" a shorter
 # menu label, "<key>_href" its link where the file name differs by language); nav_href() in _build/build.py turns it into a
 # link relative to the page and marks the current page.
-NAV = ["product", "recommerce", "benchmark", "pricing", "docs", "contact"]
+NAV = ["product", "benchmark", "recommerce", "pricing", "docs", "contact"]
 
 # Copied into the build unchanged. Inside folders, names starting with "." or "_" are skipped.
 STATIC = ["assets", "media", "js", "downloads", "demo", "opensource/specscout-dependencies.json", "CNAME"]
