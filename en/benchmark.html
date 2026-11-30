@@ -70,6 +70,29 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
         </div>
     </header>
 
+    <section class="border-b border-gray-200 bg-white" aria-label="Results at a glance">
+        <div class="mx-auto flex max-w-[75rem] flex-col gap-6 px-4 pb-8 pt-11 sm:px-6">
+            <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-3 sm:divide-x sm:divide-gray-200">
+                <div class="flex flex-col items-center gap-1 px-3 text-center sm:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.found_ss }}</p>
+                    <p class="text-sm text-gray-700">of documented specs found</p>
+                    <p class="mt-0.5 text-sm tabular-nums text-gray-600">Manual research: <span class="font-semibold text-gray-800">{{ bench.found_man }}</span></p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center sm:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.precision.ss }}</p>
+                    <p class="text-sm text-gray-700">of answers exactly right</p>
+                    <p class="mt-0.5 text-sm tabular-nums text-gray-600">Manual research: <span class="font-semibold text-gray-800">{{ bench.precision.man }}</span></p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center sm:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.seconds }} s<sup class="text-[15px] text-anoraTealHover">*</sup></p>
+                    <p class="text-sm text-gray-700">per product</p>
+                    <p class="mt-0.5 text-sm tabular-nums text-gray-600">Manual research: <span class="font-semibold text-gray-800">~{{ bench.manual_minutes }} min</span></p>
+                    <p class="mt-4 text-center text-[11px] leading-normal text-gray-400">* Time to check critical or uncertain values not included.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="bg-white py-14 md:py-20">
         <div class="mx-auto flex max-w-[75rem] flex-col gap-7 px-4 sm:px-6">
             <div class="flex max-w-3xl flex-col gap-3">
@@ -83,7 +106,6 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Found<span class="sm">Of the publicly documented specs: the share where the answer contains the right value</span></th><td class="v ss{{# if bench.found.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.found.ss }}</td><td class="v{{# if bench.found.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.found.man }}</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Right when it answers<span class="sm">The share of answers with exactly the right values, nothing more and nothing less</span></th><td class="v ss{{# if bench.precision.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.precision.ss }}</td><td class="v{{# if bench.precision.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.precision.man }}</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Completely wrong<span class="sm">The share of answers without a single right value</span></th><td class="v ss{{# if bench.all_wrong.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.all_wrong.ss }}</td><td class="v{{# if bench.all_wrong.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.all_wrong.man }}</td></tr>
-                        <tr><th scope="row" class="font-semibold text-anoraBlue">Exactly as the reference<span class="sm">The strictest measure: every value and no extra ones, against the final definitions. “Does not apply to the product” and “not documented” count when they match the reference</span></th><td class="v ss{{# if bench.exact.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.exact.ss }}</td><td class="v{{# if bench.exact.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.exact.man }}</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Time per product</th><td class="v ss font-bold text-anoraBlue">{{ bench.seconds }} s*</td><td class="v">~{{ bench.manual_minutes }} min</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Time for 100 products</th><td class="v ss font-bold text-anoraBlue">~{{ bench.ss_100_minutes }} min**</td><td class="v">~{{ bench.manual_100_hours }} h</td></tr>
                     </tbody>
@@ -93,7 +115,7 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                 <p>* Time to check critical or uncertain values not included.</p>
                 <p>** With parallel research of {{ bench.parallel }} products at a time, for example using <a href="{{ bench.batch_url }}" class="font-medium text-anoraTealHover hover:underline">batch search</a>. Time to check critical or uncertain values not included.</p>
             </div>
-            <p class="max-w-3xl text-[17px] leading-relaxed text-gray-700">In short: just as thorough, just as precise, and in this test completely wrong less often. On the strictest measure, exactly as the reference, manual research is half a point ahead, mostly because of free-text specs (<a href="#weaker" class="font-medium text-anoraTealHover hover:underline">more below</a>).</p>
+            <p class="max-w-3xl text-[17px] leading-relaxed text-gray-700">In short: just as thorough, just as precise, and in this test completely wrong less often. On free-text specs, manual research is still ahead ({{ bench.kind_rows.text.man }} to {{ bench.kind_rows.text.ss }} right answers, <a href="#weaker" class="font-medium text-anoraTealHover hover:underline">see below</a>).</p>
         </div>
     </section>
 

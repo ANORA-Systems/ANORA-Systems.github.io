@@ -70,6 +70,29 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
         </div>
     </header>
 
+    <section class="border-b border-gray-200 bg-white" aria-label="Ergebnisse auf einen Blick">
+        <div class="mx-auto flex max-w-[75rem] flex-col gap-6 px-4 pb-8 pt-11 sm:px-6">
+            <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-3 sm:divide-x sm:divide-gray-200">
+                <div class="flex flex-col items-center gap-1 px-3 text-center sm:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.found_ss }}</p>
+                    <p class="text-sm text-gray-700">der dokumentierten Spezifikationen gefunden</p>
+                    <p class="mt-0.5 text-sm tabular-nums text-gray-600">Manuelle Recherche: <span class="font-semibold text-gray-800">{{ bench.found_man }}</span></p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center sm:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.precision.ss }}</p>
+                    <p class="text-sm text-gray-700">der Antworten genau richtig</p>
+                    <p class="mt-0.5 text-sm tabular-nums text-gray-600">Manuelle Recherche: <span class="font-semibold text-gray-800">{{ bench.precision.man }}</span></p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center sm:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.seconds }} s<sup class="text-[15px] text-anoraTealHover">*</sup></p>
+                    <p class="text-sm text-gray-700">pro Produkt</p>
+                    <p class="mt-0.5 text-sm tabular-nums text-gray-600">Manuelle Recherche: <span class="font-semibold text-gray-800">~{{ bench.manual_minutes }} min</span></p>
+                    <p class="mt-4 text-center text-[11px] leading-normal text-gray-400">* Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="bg-white py-14 md:py-20">
         <div class="mx-auto flex max-w-[75rem] flex-col gap-7 px-4 sm:px-6">
             <div class="flex max-w-3xl flex-col gap-3">
@@ -83,7 +106,6 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Gefunden<span class="sm">Von den öffentlich dokumentierten Spezifikationen: Anteil, bei dem die Antwort den richtigen Wert enthält</span></th><td class="v ss{{# if bench.found.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.found.ss }}</td><td class="v{{# if bench.found.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.found.man }}</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Richtig, wenn geantwortet wird<span class="sm">Anteil der Antworten mit genau den richtigen Werten, nicht mehr und nicht weniger</span></th><td class="v ss{{# if bench.precision.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.precision.ss }}</td><td class="v{{# if bench.precision.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.precision.man }}</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Vollständig falsch<span class="sm">Anteil der Antworten, in denen kein einziger richtiger Wert steckt</span></th><td class="v ss{{# if bench.all_wrong.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.all_wrong.ss }}</td><td class="v{{# if bench.all_wrong.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.all_wrong.man }}</td></tr>
-                        <tr><th scope="row" class="font-semibold text-anoraBlue">Exakt wie die Referenz<span class="sm">Der strengste Maßstab: alle Werte und keine zusätzlichen, gemessen an den endgültigen Definitionen. „Trifft nicht auf das Produkt zu“ und „nicht dokumentiert“ zählen mit, wenn sie mit der Referenz übereinstimmen</span></th><td class="v ss{{# if bench.exact.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.exact.ss }}</td><td class="v{{# if bench.exact.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.exact.man }}</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Zeit pro Produkt</th><td class="v ss font-bold text-anoraBlue">{{ bench.seconds }} s*</td><td class="v">~{{ bench.manual_minutes }} min</td></tr>
                         <tr><th scope="row" class="font-semibold text-anoraBlue">Zeit für 100 Produkte</th><td class="v ss font-bold text-anoraBlue">~{{ bench.ss_100_minutes }} min**</td><td class="v">~{{ bench.manual_100_hours }} h</td></tr>
                     </tbody>
@@ -93,7 +115,7 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                 <p>* Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
                 <p>** Bei paralleler Recherche mit {{ bench.parallel }} Produkten gleichzeitig, z. B. mithilfe der <a href="{{ bench.batch_url }}" class="font-medium text-anoraTealHover hover:underline">Batch-Suche</a>. Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
             </div>
-            <p class="max-w-3xl text-[17px] leading-relaxed text-gray-700">Unterm Strich: gleich gründlich, gleich präzise und in diesem Test seltener komplett daneben. Beim strengsten Maßstab, exakt wie die Referenz, liegt die manuelle Recherche einen halben Punkt vorn, vor allem wegen Freitext-Spezifikationen (<a href="#schwaecher" class="font-medium text-anoraTealHover hover:underline">mehr dazu unten</a>).</p>
+            <p class="max-w-3xl text-[17px] leading-relaxed text-gray-700">Unterm Strich: gleich gründlich, gleich präzise und in diesem Test seltener komplett daneben. Bei Freitext-Spezifikationen liegt die manuelle Recherche noch vorn ({{ bench.kind_rows.text.man }} zu {{ bench.kind_rows.text.ss }} richtige Antworten, <a href="#schwaecher" class="font-medium text-anoraTealHover hover:underline">siehe unten</a>).</p>
         </div>
     </section>
 
