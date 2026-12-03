@@ -226,7 +226,7 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
             <div class="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
                 <div class="flex flex-col gap-2">
                     <h3 class="text-[17px] font-bold text-anoraBlue">Products sold in several configurations</h3>
-                    <p class="text-[15px] leading-relaxed text-gray-700">Where shops list a model in several configurations, SpecScout sometimes takes values from a neighbouring one. This shows most clearly in the desktop PCs of the test ({{ bench.desktop.ss }} against {{ bench.desktop.man }}).</p>
+                    <p class="text-[15px] leading-relaxed text-gray-700">Where shops list a model in several configurations, SpecScout sometimes takes values from a neighbouring one. This shows most clearly in the desktop PCs of the test: {{ bench.desktop.ss }} of SpecScout's answers there were right, against {{ bench.desktop.man }} for manual research.</p>
                 </div>
                 <div class="flex flex-col gap-2">
                     <h3 class="text-[17px] font-bold text-anoraBlue">Better no answer than an unconfirmed one</h3>
@@ -331,7 +331,10 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                 </div>
                 <div class="flex min-w-0 flex-col gap-2.5">
                     <h3 class="text-xl font-bold text-anoraBlue">Limits</h3>
-                    <p class="text-[15px] leading-7 text-gray-700">One test set and one run: numbers move by about a point between runs.</p>
+                    <p class="text-[15px] leading-7 text-gray-700"><strong class="font-semibold text-anoraBlue">Our own test.</strong> We chose the products and specs and built the reference ourselves. That is why we publish the <a href="#raw-data" class="font-medium text-anoraTealHover hover:underline">raw data</a>, so every grade can be checked.</p>
+                    <p class="text-[15px] leading-7 text-gray-700"><strong class="font-semibold text-anoraBlue">One test set, one run.</strong> Numbers move by about a point between runs.</p>
+                    <p class="text-[15px] leading-7 text-gray-700"><strong class="font-semibold text-anoraBlue">Current products only.</strong> The test says nothing about older or discontinued devices.</p>
+                    <p class="text-[15px] leading-7 text-gray-700"><strong class="font-semibold text-anoraBlue">Few products per category.</strong> With mostly four products per category, results for single categories are pointers only.</p>
                 </div>
             </div>
 

@@ -1,13 +1,8 @@
 {
  "run": {
-  "id": "2ec2b4b9-10c2-409d-9865-44c31fc58433",
-  "label": "Str merge judge",
-  "dataset": "v4-beta-full-labeling-6",
-  "commit": "5b03ad1f5e4b213b617abe5f15828b1e2c2733ac",
   "measured": "2026-11-28"
  },
  "timing": {
-  "run": "a7ddd5b7-96ce-4562-b3cc-94599756886f",
   "date": "2026-11-24",
   "specscout_seconds": 18.5,
   "specscout_p95_seconds": 29,

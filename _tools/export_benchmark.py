@@ -6,7 +6,7 @@ set up for the dev server), not here:
     cd <SpecScout_API>
     uv run python <this repo>/_tools/export_benchmark.py \
         --run-id <benchmark run> \
-        --truth-dataset-dir scripts/benchmarks/datasets/v4-beta-full-labeling-6 \
+        --truth-dataset-dir scripts/benchmarks/datasets/<labels> \
         --output-dir <folder>
 
 then, in this repo, `python _tools/make_benchmark.py <folder>`.

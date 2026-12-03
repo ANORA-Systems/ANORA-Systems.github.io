@@ -535,6 +535,8 @@ BENCHMARK_TEXT = {
 CHART_LEFT, CHART_RIGHT, CHART_TOP, CHART_BOTTOM = 70, 470, 30, 430
 # Bands with fewer values than this get an "n = …" label at their dot.
 CHART_LABEL_BELOW = 85
+# The page says "unter 0,85 / below 0.85": the bands whose upper edge is at most this.
+SMALL_BANDS_UP_TO = 0.85
 
 _benchmark_data: dict | None = None
 
@@ -683,7 +685,7 @@ def benchmark_context(lang: str) -> dict:
         bands.append({**band, "label": label, "conf": format_decimal(band["mean_confidence"], 2, lang),
                       "right_text": pct(band["right"]), "count": count(band["values"]),
                       "share": format_percent(band["value_share"], lang, 0)})
-    small = [band["values"] for band in data["confidence"]["bands"] if band["values"] < CHART_LABEL_BELOW]
+    small = [band["values"] for band in data["confidence"]["bands"] if band["upper"] <= SMALL_BANDS_UP_TO]
     kinds = test_set["kinds"]
     states = test_set["states"]
     return {

@@ -225,15 +225,9 @@ def page_data(run: dict, slots: dict, rows: list[dict], times: dict, dataset: di
     action = Counter(row["human_action"] for row in two_way)
     measured = run["run"]["ended_at"][:10]
     return {
-        "run": {
-            "id": run["run"]["run_id"],
-            "label": run["run"]["run_label"],
-            "dataset": run["run"]["dataset_version"],
-            "commit": run["run"]["server_git_sha"],
-            "measured": measured,
-        },
+        # Only the date: run IDs, label, dataset and commit stay out of this public repo.
+        "run": {"measured": measured},
         "timing": {
-            "run": FACTS["timing_run"],
             "date": FACTS["timing_date"],
             "specscout_seconds": FACTS["specscout_seconds"],
             "specscout_p95_seconds": FACTS["specscout_p95_seconds"],
@@ -365,7 +359,7 @@ def main() -> int:
     CSV_FILE.write_bytes(csv_text(slots, rows, dataset).encode("utf-8-sig"))
     compare, kinds = data["compare"], data["kinds"]
     print(f"Wrote {PAGE_DATA.relative_to(REPO).as_posix()} and {CSV_FILE.relative_to(REPO).as_posix()}"
-          f" (run {data['run']['label']}, {data['run']['measured']}, {compare['slots']} specs both answered).")
+          f" (run {run['run']['run_label']}, {data['run']['measured']}, {compare['slots']} specs both answered).")
     print("Check the hand-written text against these:")
     for name in ("found", "precision", "all_wrong", "exact"):
         print(f"  {name:10} SpecScout {compare['specscout'][name]:.3f}  manual {compare['manual'][name]:.3f}")
