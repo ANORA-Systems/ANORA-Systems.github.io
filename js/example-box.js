@@ -25,11 +25,10 @@
             categoryPlaceholder: 'z. B. Smartphone',
             search: 'Suchen',
             searching: 'Suche läuft …',
-            noOptions: 'Keine passenden Beispiele',
+            noOptions: 'Kein passendes Beispiel. Diese Vorschau zeigt nur gespeicherte Suchen.',
+            searchLive: 'Ihr Produkt live suchen →',
             clearAll: 'Alle Felder leeren',
             needProduct: 'Bitte geben Sie einen Produktnamen ein.',
-            noExample: (name) => `Für „${name}“ gibt es hier kein aufgezeichnetes Beispiel. Ihre eigenen Produkte suchen Sie direkt in SpecScout: `,
-            startFree: 'Kostenlos starten',
             input: 'Eingabe',
             typical: 'Typisches Angebot',
             withSpecScout: 'Mit SpecScout',
@@ -58,11 +57,10 @@
             categoryPlaceholder: 'e.g. Smartphone',
             search: 'Search',
             searching: 'Searching …',
-            noOptions: 'No matching examples',
+            noOptions: 'No matching example. This preview only shows saved searches.',
+            searchLive: 'Search your product live →',
             clearAll: 'Clear all fields',
             needProduct: 'Please enter a product name.',
-            noExample: (name) => `There is no recorded example for "${name}" here. Search your own products directly in SpecScout: `,
-            startFree: 'Start free',
             input: 'Input',
             typical: 'Typical listing',
             withSpecScout: 'With SpecScout',
@@ -189,7 +187,7 @@
 
     // --- searchable dropdown (ARIA combobox with a listbox popup) ----------------------------
 
-    function combobox({ label, placeholder, options, onSelect, onClear, labelClass, wrapClass }) {
+    function combobox({ label, placeholder, options, onSelect, onClear, labelClass, wrapClass, liveUrl }) {
         const wrap = el('div', `relative ${wrapClass || ''}`);
         const inputId = nextId('example-field');
         const listId = nextId('example-options');
@@ -241,6 +239,10 @@
         }
 
         function choose(option) {
+            if (option.link) {
+                option.link.click();
+                return;
+            }
             input.value = option.value;
             close();
             onSelect(option);
@@ -250,6 +252,27 @@
             const query = input.value.trim().toLowerCase();
             shown = options().filter((option) => !query || `${option.value} ${option.hint || ''}`.toLowerCase().includes(query));
             list.replaceChildren();
+            // Nothing matches: one choice that says these are recorded examples and leads to the
+            // live search. A choice, not a bare link, so arrow keys and screen readers reach it.
+            if (!shown.length && liveUrl) {
+                const item = el('li', 'cursor-pointer px-3 py-2 hover:bg-gray-50');
+                item.id = `${listId}-0`;
+                item.setAttribute('role', 'option');
+                const link = el('a', 'mt-1 block font-semibold text-anoraTeal hover:underline', TEXT.searchLive);
+                link.href = liveUrl;
+                link.tabIndex = -1;
+                item.append(el('span', 'block text-gray-500', TEXT.noOptions), link);
+                // Keep the focus in the field (its blur would close the list before the click);
+                // a click on the text follows the link as well.
+                item.addEventListener('mousedown', (event) => event.preventDefault());
+                item.addEventListener('click', (event) => { if (!event.target.closest('a')) link.click(); });
+                list.append(item);
+                shown = [{ link }];
+                list.classList.remove('hidden');
+                input.setAttribute('aria-expanded', 'true');
+                highlight(-1);
+                return;
+            }
             if (!shown.length) list.append(el('li', 'px-3 py-2 text-gray-500', TEXT.noOptions));
             shown.forEach((option, index) => {
                 const item = el('li', 'flex cursor-pointer items-baseline justify-between gap-3 px-3 py-2 hover:bg-gray-50');
@@ -463,6 +486,7 @@
             placeholder: TEXT.productPlaceholder,
             labelClass: look.label,
             wrapClass: look.productWrap,
+            liveUrl: startUrl,
             options: () => examples
                 .filter((example) => !brand.input.value.trim() || same(example.input.brand, brand.input.value))
                 .filter((example) => !category.input.value.trim() || same(categoryOf(example), category.input.value))
@@ -483,6 +507,7 @@
             label: TEXT.brand,
             placeholder: TEXT.brandPlaceholder,
             labelClass: look.label,
+            liveUrl: startUrl,
             options: () => unique(examples
                 .filter((example) => !category.input.value.trim() || same(categoryOf(example), category.input.value))
                 .map((example) => example.input.brand)).map((value) => ({ value })),
@@ -496,6 +521,7 @@
             label: TEXT.category,
             placeholder: TEXT.categoryPlaceholder,
             labelClass: look.label,
+            liveUrl: startUrl,
             options: () => unique(examples.map(categoryOf)).map((value) => ({ value })),
             onSelect: (option) => {
                 const match = examples.find((example) => same(example.input.product_name, product.input.value));
@@ -596,10 +622,11 @@
                 }
                 const match = findMatch();
                 if (!match) {
-                    const note = el('p', look.note, TEXT.noExample(name));
-                    const link = el('a', look.noteLink, TEXT.startFree);
+                    // The same words as the dropdown's empty choice.
+                    const note = el('p', look.note);
+                    const link = el('a', `${look.noteLink} mt-1 block`, TEXT.searchLive);
                     link.href = startUrl;
-                    note.append(link);
+                    note.append(el('span', 'block', TEXT.noOptions), link);
                     result.replaceChildren(withActions(note));
                     return;
                 }
