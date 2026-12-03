@@ -1,0 +1,363 @@
+---
+title: Benchmark: SpecScout compared with manual research | SpecScout
+description: How well does SpecScout find product data? Measured on 86 products and 1,656 specs, side by side with manual research. Every number, the method and the raw data.
+nav: full
+footer: yes
+body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-screen
+---
+
+    <main>
+
+    <header class="bg-anoraBlue text-white">
+        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 md:pb-20 md:pt-[88px] lg:grid-cols-2 lg:gap-14 lg:px-8">
+            <div class="flex min-w-0 flex-col gap-5">
+                <p class="text-[13px] font-semibold uppercase tracking-[0.12em] text-anoraTeal">Benchmark</p>
+                <h1 class="text-4xl font-extrabold leading-[1.1] tracking-tight md:text-[50px]">Same quality as manual research. In minutes, not hours.</h1>
+                <p class="text-lg leading-relaxed text-onBlue md:text-[19px]">We measured SpecScout on {{ bench.products }} current products from {{ bench.categories }} categories and compared every single spec with manual research that was itself AI-assisted: each spec came with an AI suggestion and matching source pages.</p>
+                <p class="text-sm text-onBlue">Measured {{ bench.measured }}</p>
+            </div>
+
+            <!-- Time calculator: js/time-calculator.js; without JavaScript it shows the values for {{ bench.calc_default }} products -->
+            <div class="min-w-0 rounded-xl border border-white/20 bg-white/10 p-6 shadow-2xl backdrop-blur-sm" data-time-calculator data-seconds="{{ bench.calc_seconds }}" data-parallel="{{ bench.calc_parallel }}" data-manual-minutes="{{ bench.calc_manual_minutes }}">
+                <div class="mb-5 flex items-center justify-between gap-3">
+                    <div class="flex gap-2" aria-hidden="true">
+                        <span class="h-3 w-3 rounded-full bg-red-500"></span>
+                        <span class="h-3 w-3 rounded-full bg-yellow-500"></span>
+                        <span class="h-3 w-3 rounded-full bg-green-500"></span>
+                    </div>
+                    <p class="text-xs text-onBlueMuted">SpecScout · Time calculator</p>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <label for="calc-count" class="flex flex-wrap items-baseline gap-x-2.5 gap-y-2 text-[22px] font-bold leading-snug">
+                        <span>Time needed for</span>
+                        <input id="calc-count" data-count type="number" inputmode="numeric" min="1" max="100000" step="1" value="{{ bench.calc_default }}" class="h-11 w-32 rounded-lg border border-white/35 bg-anoraBlue/60 px-3 text-right text-[22px] font-bold tabular-nums text-white [appearance:textfield] focus:outline-none focus-visible:ring-2 focus-visible:ring-anoraTeal [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
+                        <span>products</span>
+                    </label>
+                    <div class="flex flex-wrap gap-2" role="group" aria-label="Quick picks">
+                        <button type="button" data-preset="10" aria-pressed="false" class="h-7 rounded-full border border-white/30 px-2.5 text-xs font-semibold tabular-nums text-onBlue transition hover:border-white hover:text-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-anoraBlue">10</button>
+                        <button type="button" data-preset="100" aria-pressed="true" class="h-7 rounded-full border border-white/30 px-2.5 text-xs font-semibold tabular-nums text-onBlue transition hover:border-white hover:text-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-anoraBlue">100</button>
+                        <button type="button" data-preset="500" aria-pressed="false" class="h-7 rounded-full border border-white/30 px-2.5 text-xs font-semibold tabular-nums text-onBlue transition hover:border-white hover:text-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-anoraBlue">500</button>
+                        <button type="button" data-preset="1000" aria-pressed="false" class="h-7 rounded-full border border-white/30 px-2.5 text-xs font-semibold tabular-nums text-onBlue transition hover:border-white hover:text-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-anoraBlue">1,000</button>
+                        <button type="button" data-preset="5000" aria-pressed="false" class="h-7 rounded-full border border-white/30 px-2.5 text-xs font-semibold tabular-nums text-onBlue transition hover:border-white hover:text-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-anoraBlue">5,000</button>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-col gap-4" aria-live="polite">
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-baseline justify-between gap-3">
+                            <span class="text-[15px] font-semibold">With SpecScout</span>
+                            <span class="text-[30px] font-extrabold leading-none tracking-tight tabular-nums text-[#5FD3C9]" data-out="specscout">{{ bench.calc_ss }}</span>
+                        </div>
+                        <div class="h-3 rounded-full bg-white/10" aria-hidden="true"><div class="h-3 w-[max(4px,var(--bar))] rounded-full bg-anoraTeal" style="--bar: {{ bench.calc_bar }}%" data-out="bar"></div></div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-baseline justify-between gap-3">
+                            <span class="text-[15px] font-semibold">By hand</span>
+                            <span class="flex flex-wrap items-baseline justify-end gap-x-2.5">
+                                <span class="text-[13px] tabular-nums text-onBlueMuted" data-out="days">{{ bench.calc_days }}</span>
+                                <span class="text-[30px] font-extrabold leading-none tracking-tight tabular-nums" data-out="manual">{{ bench.calc_manual }}</span>
+                            </span>
+                        </div>
+                        <div class="h-3 rounded-full bg-onBlue" aria-hidden="true"></div>
+                    </div>
+                </div>
+
+                <p class="mt-6 flex items-start gap-3 rounded-[10px] border border-[#5FD3C9]/35 bg-anoraTeal/15 px-4 py-3.5 text-[15px] leading-normal"><i data-lucide="shield-check" class="mt-0.5 h-5 w-5 shrink-0 text-[#5FD3C9]"></i><span><strong class="font-bold">Same quality:</strong> {{ bench.found_ss }} of documented specs found, by hand {{ bench.found_man }}.</span></p>
+
+                <p class="mt-5 text-xs leading-normal text-onBlueMuted">With SpecScout: {{ bench.seconds_exact }} s per product in the test, up to {{ bench.parallel }} products at a time, for example with <a href="{{ bench.batch_url }}" class="text-[#5FD3C9] underline-offset-2 hover:text-white hover:underline">batch search</a>. By hand: AI-assisted research, {{ bench.manual_minutes }} min per product in the test, one product after the other. Time to check critical or uncertain values not included.</p>
+            </div>
+        </div>
+    </header>
+
+    <section class="border-b border-gray-200 bg-white" aria-label="Results at a glance">
+        <div class="mx-auto flex max-w-[75rem] flex-col gap-6 px-4 pb-8 pt-11 sm:px-6">
+            <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-3 sm:divide-x sm:divide-gray-200">
+                <div class="flex flex-col items-center gap-1 px-3 text-center sm:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.found_ss }}</p>
+                    <p class="text-sm text-gray-700">of documented specs found</p>
+                    <p class="mt-0.5 text-sm tabular-nums text-gray-600">Manual research: <span class="font-semibold text-gray-800">{{ bench.found_man }}</span></p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center sm:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.precision.ss }}</p>
+                    <p class="text-sm text-gray-700">of answers exactly right</p>
+                    <p class="mt-0.5 text-sm tabular-nums text-gray-600">Manual research: <span class="font-semibold text-gray-800">{{ bench.precision.man }}</span></p>
+                </div>
+                <div class="flex flex-col items-center gap-1 px-3 text-center sm:px-5">
+                    <p class="text-[28px] font-extrabold leading-[1.1] tracking-tight tabular-nums text-anoraBlue md:text-[36px]">{{ bench.seconds }} s<sup class="text-[15px] text-anoraTealHover">*</sup></p>
+                    <p class="text-sm text-gray-700">per product</p>
+                    <p class="mt-0.5 text-sm tabular-nums text-gray-600">Manual research: <span class="font-semibold text-gray-800">~{{ bench.manual_minutes }} min</span></p>
+                    <p class="mt-4 text-center text-[11px] leading-normal text-gray-400">* Time to check critical or uncertain values not included.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-white py-14 md:py-20">
+        <div class="mx-auto flex max-w-[75rem] flex-col gap-7 px-4 sm:px-6">
+            <div class="flex max-w-3xl flex-col gap-3">
+                <h2 class="text-3xl font-bold leading-tight text-anoraBlue">SpecScout and manual research, side by side</h2>
+                <p class="text-[17px] leading-relaxed text-gray-700">Both answered the same {{ bench.slots }} specs: weight, battery life, processor, ports, colours and much more. Every answer was graded against the same reviewed reference.</p>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-gray-200">
+                <table class="data-table">
+                    <thead><tr><th scope="col" class="sm:w-3/5"><span class="sr-only">Measure</span></th><th scope="col" class="v ss">SpecScout</th><th scope="col" class="v">Manual research</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row" class="font-semibold text-anoraBlue">Found<span class="sm">Of the publicly documented specs: the share where the answer contains the right value</span></th><td class="v ss{{# if bench.found.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.found.ss }}</td><td class="v{{# if bench.found.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.found.man }}</td></tr>
+                        <tr><th scope="row" class="font-semibold text-anoraBlue">Right when it answers<span class="sm">The share of answers with exactly the right values, nothing more and nothing less</span></th><td class="v ss{{# if bench.precision.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.precision.ss }}</td><td class="v{{# if bench.precision.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.precision.man }}</td></tr>
+                        <tr><th scope="row" class="font-semibold text-anoraBlue">Completely wrong<span class="sm">The share of answers without a single right value</span></th><td class="v ss{{# if bench.all_wrong.ss_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.all_wrong.ss }}</td><td class="v{{# if bench.all_wrong.man_bold }} font-bold text-anoraBlue{{/ if }}">{{ bench.all_wrong.man }}</td></tr>
+                        <tr><th scope="row" class="font-semibold text-anoraBlue">Time per product</th><td class="v ss font-bold text-anoraBlue">{{ bench.seconds }} s*</td><td class="v">~{{ bench.manual_minutes }} min</td></tr>
+                        <tr><th scope="row" class="font-semibold text-anoraBlue">Time for 100 products</th><td class="v ss font-bold text-anoraBlue">~{{ bench.ss_100_minutes }} min**</td><td class="v">~{{ bench.manual_100_hours }} h</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="flex flex-col gap-1 text-[13px] leading-normal text-gray-500">
+                <p>* Time to check critical or uncertain values not included.</p>
+                <p>** With parallel research of {{ bench.parallel }} products at a time, for example using <a href="{{ bench.batch_url }}" class="font-medium text-anoraTealHover hover:underline">batch search</a>. Time to check critical or uncertain values not included.</p>
+            </div>
+            <p class="max-w-3xl text-[17px] leading-relaxed text-gray-700">In short: just as thorough and just as precise, with {{ bench.seconds }} seconds instead of about {{ bench.manual_minutes }} minutes of research per product.</p>
+        </div>
+    </section>
+
+    <section class="border-y border-gray-200 bg-gray-50 py-14 md:py-20">
+        <div class="mx-auto grid max-w-[75rem] grid-cols-1 items-start gap-12 px-4 sm:px-6 lg:grid-cols-2">
+            <div class="flex min-w-0 flex-col gap-5">
+                <h2 class="text-3xl font-bold leading-tight text-anoraBlue">Confidence you can rely on</h2>
+                <p class="text-[17px] leading-relaxed text-gray-700">Every value SpecScout returns has a confidence between 0 and 1. It predicts how likely the value is to be right: ideally, a value with confidence 0.9 is right 9 times out of 10, one with 0.8 8 times out of 10.</p>
+                <p class="text-[17px] leading-relaxed text-gray-700"><strong class="text-anoraBlue">In the test, the prediction holds.</strong> On average, the stated confidence is only {{ bench.deviation }} percentage points away from the share of values that are actually right.</p>
+                <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                    <table class="data-table text-sm">
+                        <thead><tr><th scope="col">Confidence</th><th scope="col" class="v">Average stated</th><th scope="col" class="v">Actually right</th><th scope="col" class="v">Values</th></tr></thead>
+                        <tbody>
+{{# each bench.bands }}
+                            <tr><td class="whitespace-nowrap tabular-nums">{{ label }}</td><td class="v">{{ conf }}</td><td class="v font-semibold text-anoraBlue">{{ right_text }}</td><td class="v">{{ count }} <span class="block sm:inline">({{ share }})</span></td></tr>
+{{/ each }}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-[13px] leading-normal text-gray-500">Below 0.85 there are only a few values, so the numbers there are less exact.</p>
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-5">
+                <figure class="flex flex-col gap-2 rounded-xl border border-gray-200 bg-white px-5 pb-4 pt-6">
+                    <figcaption class="text-sm font-semibold text-anoraBlue">Stated confidence and actual hit rate, per band</figcaption>
+                    {{ bench.chart }}
+                    <p class="text-[13px] leading-normal text-gray-500">One dot per confidence band; the bigger the dot, the more values stand behind it (n). A dot on the diagonal means the confidence is exactly right. Below 0.85 only {{ bench.small_min }} to {{ bench.small_max }} values stand behind each dot. The deviations there are within the random variation to be expected with so few values.</p>
+                    <div class="mt-2 grid grid-cols-1 gap-3 border-t border-gray-200 pt-4 sm:grid-cols-2">
+                        <div class="flex flex-col gap-1">
+                            <p class="text-[13px] text-gray-600">Average deviation</p>
+                            <p class="text-2xl font-extrabold leading-tight text-anoraBlue tabular-nums">{{ bench.deviation }} points</p>
+                            <p class="text-[13px] leading-normal text-gray-500">How far the stated confidence lies from the actual hit rate on average. 0 would be perfect.</p>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <p class="text-[13px] text-gray-600">AUROC</p>
+                            <p class="text-2xl font-extrabold leading-tight text-anoraBlue tabular-nums">{{ bench.auroc }}</p>
+                            <p class="text-[13px] leading-normal text-gray-500">How well the confidence separates right from wrong values: 0.5 would be chance, 1 would be perfect.</p>
+                        </div>
+                    </div>
+                </figure>
+                <p class="text-[15px] leading-relaxed text-gray-700">When you review the results, the confidence shows where a closer look pays off most: the values with lower confidence.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-white py-14 md:py-20">
+        <div class="mx-auto grid max-w-[75rem] grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+            <div class="flex min-w-0 flex-col gap-4">
+                <h2 class="text-3xl font-bold leading-tight text-anoraBlue">Not just on average</h2>
+                <p class="text-[17px] leading-relaxed text-gray-700">A good average can hide weak cases. So, per product as well: for 9 out of 10 products, SpecScout finds at least {{ bench.p10_ss }} of the documented specs. Manual research: {{ bench.p10_man }}.</p>
+                <p class="text-[15px] leading-relaxed text-gray-600">One product stayed empty: for a desktop PC, SpecScout found no second source and therefore returned no values (<a href="#weaker" class="font-medium text-anoraTealHover hover:underline">more below</a>).</p>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="flex flex-col gap-2 rounded-xl border border-anoraTeal/30 bg-anoraTeal/10 p-6">
+                    <p class="text-[13px] font-semibold uppercase tracking-wider text-anoraTealHover">SpecScout</p>
+                    <p class="text-[44px] font-extrabold leading-none text-anoraBlue tabular-nums">{{ bench.p10_ss }}</p>
+                    <p class="text-sm leading-normal text-gray-700">found at least, for 9 out of 10 products</p>
+                </div>
+                <div class="flex flex-col gap-2 rounded-xl border border-gray-200 bg-gray-50 p-6">
+                    <p class="text-[13px] font-semibold uppercase tracking-wider text-gray-600">Manual research</p>
+                    <p class="text-[44px] font-extrabold leading-none text-gray-700 tabular-nums">{{ bench.p10_man }}</p>
+                    <p class="text-sm leading-normal text-gray-700">found at least, for 9 out of 10 products</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="weaker" class="scroll-mt-20 border-y border-gray-200 bg-gray-50 py-14 md:py-20">
+        <div class="mx-auto flex max-w-[75rem] flex-col gap-12 px-4 sm:px-6">
+            <div class="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
+                <div class="flex min-w-0 flex-col gap-4">
+                    <h2 class="text-3xl font-bold leading-tight text-anoraBlue">Where SpecScout is weaker</h2>
+                    <p class="text-[17px] leading-relaxed text-gray-700">By kind of spec: how often is an answer right?</p>
+                    <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                        <table class="data-table">
+                            <thead><tr><th scope="col">Kind of spec</th><th scope="col" class="v ss">SpecScout</th><th scope="col" class="v">Manual research</th></tr></thead>
+                            <tbody>
+                                <tr><th scope="row" class="font-medium">Numbers <span class="font-normal text-gray-500">(weight, power, battery life …)</span></th><td class="v ss{{# if bench.kind_rows.number.ss_only }} font-bold text-anoraBlue{{/ if }}">{{ bench.kind_rows.number.ss }}</td><td class="v{{# if bench.kind_rows.number.man_only }} font-bold text-anoraBlue{{/ if }}">{{ bench.kind_rows.number.man }}</td></tr>
+                                <tr><th scope="row" class="font-medium">Dimensions and other multi-part values</th><td class="v ss{{# if bench.kind_rows.tuple.ss_only }} font-bold text-anoraBlue{{/ if }}">{{ bench.kind_rows.tuple.ss }}</td><td class="v{{# if bench.kind_rows.tuple.man_only }} font-bold text-anoraBlue{{/ if }}">{{ bench.kind_rows.tuple.man }}</td></tr>
+                                <tr><th scope="row" class="font-medium">Yes/no features</th><td class="v ss{{# if bench.kind_rows.yes_no.ss_only }} font-bold text-anoraBlue{{/ if }}">{{ bench.kind_rows.yes_no.ss }}</td><td class="v{{# if bench.kind_rows.yes_no.man_only }} font-bold text-anoraBlue{{/ if }}">{{ bench.kind_rows.yes_no.man }}</td></tr>
+                                <tr><th scope="row" class="font-medium">Free text <span class="font-normal text-gray-500">(colours, processors, materials …)</span></th><td class="v ss{{# if bench.kind_rows.text.ss_only }} font-bold text-anoraBlue{{/ if }}">{{ bench.kind_rows.text.ss }}</td><td class="v{{# if bench.kind_rows.text.man_only }} font-bold text-anoraBlue{{/ if }}">{{ bench.kind_rows.text.man }}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-[17px] leading-relaxed text-gray-700"><strong class="text-anoraBlue">Free text</strong> is the biggest gap. Makers and shops often write the same value in different ways, and SpecScout does not recognise every spelling as the same value.</p>
+                </div>
+
+                <div class="flex min-w-0 flex-col gap-3.5 rounded-xl border border-anoraTeal/30 bg-white p-7">
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-brand bg-anoraTeal/10 text-anoraTealHover"><i data-lucide="list-filter" class="h-5 w-5"></i></span>
+                        <h3 class="text-lg font-bold text-anoraBlue">Use options</h3>
+                    </div>
+                    <p class="text-[15px] leading-relaxed text-gray-700">To close this gap when using SpecScout, we recommend the use of options where possible. If the values a spec can take are known, such as material, connector type or colour, give them as a fixed choice (<a href="api-documentation#specs" class="font-medium text-anoraTealHover hover:underline">options</a>). SpecScout then maps every value it finds to one of these options, and different spellings disappear.</p>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div class="flex flex-col gap-1 rounded-brand bg-gray-50 px-4 py-3.5">
+                            <p class="text-[13px] text-gray-600">Free text with options</p>
+                            <p class="text-[15px] text-gray-700 tabular-nums"><strong class="text-[22px] text-anoraBlue">{{ bench.options_with.ss }}</strong> · manual {{ bench.options_with.man }}</p>
+                        </div>
+                        <div class="flex flex-col gap-1 rounded-brand bg-gray-50 px-4 py-3.5">
+                            <p class="text-[13px] text-gray-600">Free text without options</p>
+                            <p class="text-[15px] text-gray-700 tabular-nums"><strong class="text-[22px] text-anoraBlue">{{ bench.options_without.ss }}</strong> · manual {{ bench.options_without.man }}</p>
+                        </div>
+                    </div>
+                    <p class="text-[13px] leading-normal text-gray-500">The numbers come from different specs and are not a controlled experiment, but they show the direction. And your shop's filters get consistent values straight away.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
+                <div class="flex flex-col gap-2">
+                    <h3 class="text-[17px] font-bold text-anoraBlue">Products sold in several configurations</h3>
+                    <p class="text-[15px] leading-relaxed text-gray-700">Where shops list a model in several configurations, SpecScout sometimes takes values from a neighbouring one. This shows most clearly in the desktop PCs of the test: {{ bench.desktop.ss }} of SpecScout's answers there were right, against {{ bench.desktop.man }} for manual research.</p>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <h3 class="text-[17px] font-bold text-anoraBlue">Better no answer than an unconfirmed one</h3>
+                    <p class="text-[15px] leading-relaxed text-gray-700">SpecScout returns a value only when it can be confirmed, usually by a second source. For one of the four PCs, rated hard in the test set, SpecScout found no second source page. So it returned no values at all for this product, but not a single wrong one either. We are working on SpecScout finding such products too in future.</p>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <h3 class="text-[17px] font-bold text-anoraBlue">By category</h3>
+                    <p class="text-[15px] leading-relaxed text-gray-700">SpecScout is ahead in {{ bench.cat_ahead }} of {{ bench.cat_total }} categories, level in {{ bench.cat_level }} and behind in {{ bench.cat_behind }}. With mostly four products per category, these are hints, not reliable results for single categories.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-white py-14 md:py-20">
+        <div class="mx-auto flex max-w-[75rem] flex-col gap-7 px-4 sm:px-6">
+            <div class="flex max-w-3xl flex-col gap-3">
+                <h2 class="text-3xl font-bold leading-tight text-anoraBlue">How fair is this comparison?</h2>
+                <p class="text-[17px] leading-relaxed text-gray-700">Three points favour manual research, one favours SpecScout.</p>
+            </div>
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div class="flex flex-col gap-3 rounded-xl border border-gray-200 p-6">
+                    <h3 class="text-[17px] font-bold leading-snug text-anoraBlue">The reference comes from the manual research, but was checked against SpecScout</h3>
+                    <p class="text-[15px] leading-relaxed text-gray-700">Where SpecScout returned a different value, it was rechecked: in {{ bench.rechecked }} of the {{ bench.recheck_cases }} cases where the reference sided with manual research. Where SpecScout returned no value, checks were rarer, and an unnoticed error there counts as right for manual research.</p>
+                </div>
+                <div class="flex flex-col gap-3 rounded-xl border border-gray-200 p-6">
+                    <h3 class="text-[17px] font-bold leading-snug text-anoraBlue">Manual research was AI-assisted</h3>
+                    <p class="text-[15px] leading-relaxed text-gray-700">Each spec came with an AI suggestion and the source pages of earlier SpecScout searches. The roughly {{ bench.manual_minutes }} minutes per product were measured with that help.</p>
+                </div>
+                <div class="flex flex-col gap-3 rounded-xl border border-gray-200 p-6">
+                    <h3 class="text-[17px] font-bold leading-snug text-anoraBlue">The manual research time is, if anything, measured too short</h3>
+                    <p class="text-[15px] leading-relaxed text-gray-700">Where more than {{ bench.max_review_minutes }} minutes passed between two entries, the gap counts as a break. That also removes genuinely long searches, for example in a PDF datasheet; they count only with the product's average time. The roughly {{ bench.manual_minutes }} minutes per product are therefore more likely too low.</p>
+                </div>
+                <div class="flex flex-col gap-3 rounded-xl border border-anoraTeal/30 p-6">
+                    <h3 class="text-[17px] font-bold leading-snug text-anoraBlue">In SpecScout's favour: some specs were defined more precisely later</h3>
+                    <p class="text-[15px] leading-relaxed text-gray-700">For example, whether a device's storage counts with or without the operating system. SpecScout ran after these clarifications, the manual research partly before.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="border-t border-gray-200 bg-gray-50 py-14 md:py-20">
+        <div class="mx-auto flex max-w-[75rem] flex-col gap-10 px-4 sm:px-6">
+            <h2 class="text-3xl font-bold leading-tight text-anoraBlue">How we measured</h2>
+
+            <div class="flex flex-col gap-5">
+                <h3 class="text-xl font-bold text-anoraBlue">Test set</h3>
+                <div class="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
+                    <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                        <table class="data-table text-sm">
+                            <tbody>
+                                <tr><th scope="row" class="w-1/3 font-medium text-gray-600">Products</th><td>{{ bench.products }} current products from {{ bench.brands }} brands</td></tr>
+                                <tr><th scope="row" class="font-medium text-gray-600">Categories</th><td>{{ bench.categories }}, mostly four products each: one easy, two ordinary, one hard</td></tr>
+                                <tr><th scope="row" class="font-medium text-gray-600">Specs</th><td>{{ bench.specs }}, on average {{ bench.specs_per_product }} per product ({{ bench.specs_min }} to {{ bench.specs_max }})</td></tr>
+                                <tr><th scope="row" class="font-medium text-gray-600">Kinds of spec</th><td>{{ bench.kinds.number }} numbers ({{ bench.kinds_share.number }}), {{ bench.kinds.text }} free text ({{ bench.kinds_share.text }}), {{ bench.kinds.yes_no }} yes/no ({{ bench.kinds_share.yes_no }}), {{ bench.kinds.tuple }} dimensions and other multi-part values ({{ bench.kinds_share.tuple }})</td></tr>
+                                <tr><th scope="row" class="font-medium text-gray-600">What there was to find</th><td>{{ bench.states.documented }} specs are publicly documented ({{ bench.states_share.documented }}), {{ bench.states.undocumented }} are not documented ({{ bench.states_share.undocumented }}), {{ bench.states.not_applicable }} do not apply to the product ({{ bench.states_share.not_applicable }})</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="flex min-w-0 flex-col gap-3 text-[15px] leading-relaxed text-gray-700">
+                        <p class="font-semibold text-anoraBlue">Difficulty levels</p>
+                        <p>The difficulty was set when the products were selected, that is before the research. What counted was how makers and shops publish the technical data.</p>
+                        <dl class="flex flex-col gap-3">
+                            <div><dt class="inline font-bold text-anoraBlue">Easy: </dt><dd class="inline">a manufacturer page with a clean spec table, repeated by many shops.</dd></div>
+                            <div><dt class="inline font-bold text-anoraBlue">Ordinary: </dt><dd class="inline">a decent manufacturer page, some specs only at shops.</dd></div>
+                            <div><dt class="inline font-bold text-anoraBlue">Hard: </dt><dd class="inline">the specs are mainly in a PDF datasheet or on a page with lots of marketing copy and few tables, or the brand sells mostly through retailers and has only a thin page of its own.</dd></div>
+                        </dl>
+                    </div>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                    <table class="data-table text-sm">
+                        <thead><tr><th scope="col" class="w-[28%]">Area</th><th scope="col">Categories</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row" class="font-semibold text-anoraBlue">Computers and screens</th><td>Desktop PCs, laptops, monitors, TVs</td></tr>
+                            <tr><th scope="row" class="font-semibold text-anoraBlue">Smartphones, tablets and wearables</th><td>Smartphones, tablets, smartwatches</td></tr>
+                            <tr><th scope="row" class="font-semibold text-anoraBlue">Audio</th><td>Wireless earbuds, Bluetooth speakers</td></tr>
+                            <tr><th scope="row" class="font-semibold text-anoraBlue">Cameras</th><td>Action cameras, mirrorless cameras*</td></tr>
+                            <tr><th scope="row" class="font-semibold text-anoraBlue">Home and garden</th><td>Espresso machines, refrigerators, robot vacuums, robot lawnmowers, cordless drills</td></tr>
+                            <tr><th scope="row" class="font-semibold text-anoraBlue">Outdoor and sport</th><td>Backpacks, sleeping bags, tents, running shoes</td></tr>
+                            <tr><th scope="row" class="font-semibold text-anoraBlue">Mobility</th><td>Bicycles, cars</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-[13px] leading-normal text-gray-500">* For confidentiality reasons, we do not show the brands, models, values or sources of the two mirrorless cameras. They are left out of the raw data entirely. They count in all results.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-x-12 gap-y-9 lg:grid-cols-2">
+                <div class="flex min-w-0 flex-col gap-2.5">
+                    <h3 class="text-xl font-bold text-anoraBlue">Reference</h3>
+                    <p class="text-[15px] leading-7 text-gray-700">Two people researched every spec once by hand, in a research tool that showed an AI suggestion and the source pages for each spec. Every suggestion was checked, against further sources where in doubt. About three in four held up and were accepted, the rest were corrected or researched from scratch. This first round is the “manual research” in every comparison. Its values were rechecked over several weeks, by several people and with targeted checks. {{ bench.corrected }} of the {{ bench.first_answers }} first answers were corrected, and {{ bench.alternates_added }} more gained other accepted spellings. The reviewed values are the reference for SpecScout and for manual research alike.</p>
+                </div>
+                <div class="flex min-w-0 flex-col gap-2.5">
+                    <h3 class="text-xl font-bold text-anoraBlue">Grading</h3>
+                    <p class="text-[15px] leading-7 text-gray-700">Numbers count as right within a small tolerance per spec, after unit conversion. Text counts as right when spelled the same (case, accents and punctuation aside) or under an accepted other name. For dimensions, the order does not matter. “Does not apply to the product” and “not documented” are right answers when they match the reference.</p>
+                </div>
+                <div class="flex min-w-0 flex-col gap-2.5">
+                    <h3 class="text-xl font-bold text-anoraBlue">SpecScout</h3>
+                    <p class="text-[15px] leading-7 text-gray-700">As of {{ bench.measured }}, one run over all {{ bench.products }} products. The time per product comes from the run of {{ bench.timing_date }} on the same products: {{ bench.seconds_exact }} seconds on average, 95% in under {{ bench.p95_under }} seconds. Confidence applies per value: one spec can have several values, such as several colours.</p>
+                </div>
+                <div class="flex min-w-0 flex-col gap-2.5">
+                    <h3 class="text-xl font-bold text-anoraBlue">Manual research</h3>
+                    <p class="text-[15px] leading-7 text-gray-700">Time from the research tool's logs: about {{ bench.manual_minutes }} minutes per product on average. Breaks are left out: where more than {{ bench.max_review_minutes }} minutes passed between two entries, the gap does not count as working time. The times for 100 products are extrapolated: SpecScout with {{ bench.parallel }} products at a time, as batch search allows (100 × {{ bench.seconds_exact }} seconds ÷ {{ bench.parallel_digit }}), manual research one product after another (100 × {{ bench.manual_minutes }} minutes).</p>
+                </div>
+                <div class="flex min-w-0 flex-col gap-2.5">
+                    <h3 class="text-xl font-bold text-anoraBlue">Limits</h3>
+                    <p class="text-[15px] leading-7 text-gray-700"><strong class="font-semibold text-anoraBlue">Our own test.</strong> We chose the products and specs and built the reference ourselves. That is why we publish the <a href="#raw-data" class="font-medium text-anoraTealHover hover:underline">raw data</a>, so every grade can be checked.</p>
+                    <p class="text-[15px] leading-7 text-gray-700"><strong class="font-semibold text-anoraBlue">One test set, one run.</strong> Numbers move by about a point between runs.</p>
+                    <p class="text-[15px] leading-7 text-gray-700"><strong class="font-semibold text-anoraBlue">Current products only.</strong> The test says nothing about older or discontinued devices.</p>
+                    <p class="text-[15px] leading-7 text-gray-700"><strong class="font-semibold text-anoraBlue">Few products per category.</strong> With mostly four products per category, results for single categories are pointers only.</p>
+                </div>
+            </div>
+
+            <div id="raw-data" class="flex scroll-mt-20 flex-wrap items-center justify-between gap-5 rounded-xl border border-gray-200 bg-white p-7">
+                <div class="flex min-w-0 max-w-3xl flex-col gap-1.5">
+                    <h3 class="text-xl font-bold text-anoraBlue">Raw data</h3>
+                    <p class="text-[15px] leading-relaxed text-gray-700">All {{ bench.csv_specs }} specs of {{ bench.csv_products }} products with the reference value, SpecScout's values, confidence and sources, the manual research's value, and the grade of both. The two mirrorless cameras are left out of it for confidentiality reasons; the numbers on this page include them.</p>
+                </div>
+                <a href="{{ root }}downloads/specscout-benchmark.csv" download class="inline-flex items-center gap-2 rounded-brand border border-anoraTeal bg-white px-5 py-3 text-[15px] font-semibold text-anoraTealHover transition hover:bg-anoraTeal/10"><i data-lucide="file-text" class="h-[18px] w-[18px]"></i>Download the CSV</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-anoraBlue py-14 text-center md:py-20">
+        <div class="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4">
+            <h2 class="text-3xl font-bold text-white md:text-[34px]">Try SpecScout on your own products.</h2>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="{{ t.start_free_url }}" class="rounded-brand bg-anoraOrange px-7 py-4 text-lg font-bold text-white shadow-sm transition hover:bg-anoraOrangeHover">Start free</a>
+                <a href="enterprise" class="rounded-brand border border-white/30 px-7 py-4 text-lg font-medium text-white transition hover:border-white">Request Enterprise</a>
+            </div>
+        </div>
+    </section>
+
+    </main>
+
+    <script src="{{ root }}js/time-calculator.js"></script>

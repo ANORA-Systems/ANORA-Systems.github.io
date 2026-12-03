@@ -124,6 +124,66 @@ class ExampleDataTest(unittest.TestCase):
         self.assertEqual(build.format_spec_value("Apple A14 Bionic", None, "en"), "Apple A14 Bionic")
 
 
+class BenchmarkTest(unittest.TestCase):
+    """The benchmark page's numbers (_build/benchmark.json) and its raw data CSV (_tools/make_benchmark.py)."""
+
+    def test_numbers_read_as_on_the_page(self) -> None:
+        self.assertEqual(build.format_percent(0.9219, "de"), "92,2 %")
+        self.assertEqual(build.format_percent(0.9219, "en"), "92.2%")
+        self.assertEqual(build.format_percent(1.0, "de"), "100 %")
+        self.assertEqual(build.format_count(1656, "de"), "1.656")
+        self.assertEqual(build.leader(0.95, 0.95), {"ss_bold": True, "man_bold": True, "ss_only": False, "man_only": False})
+        self.assertTrue(build.leader(0.028, 0.036, higher_is_better=False)["ss_only"])
+
+    def test_the_page_shows_the_numbers_and_links_the_csv(self) -> None:
+        data = json.loads(build.BENCHMARK_FILE.read_text(encoding="utf-8"))
+        for page, lang in (("benchmark.html", "de"), ("en/benchmark.html", "en")):
+            with self.subTest(page=page):
+                html = (SITE / page).read_text(encoding="utf-8")
+                self.assertIn(build.format_percent(data["compare"]["specscout"]["found"], lang), html)
+                self.assertEqual(html.count("<circle "), len(data["confidence"]["bands"]))
+                self.assertIn('downloads/specscout-benchmark.csv"', html)
+        self.assertTrue((SITE / "downloads" / "specscout-benchmark.csv").is_file())
+
+    def test_the_time_calculator_starts_with_the_scripts_values(self) -> None:
+        # The same cases as _tests/time-calculator.test.js: what the build writes before the
+        # script runs must read exactly as what js/time-calculator.js writes.
+        self.assertEqual(build.calc_duration(18.5, "de"), "18,5 s")
+        self.assertEqual(build.calc_duration(37, "de"), "37 s")
+        self.assertEqual(build.calc_duration(90, "de"), "~2 min")
+        self.assertEqual(build.calc_duration(3600, "de"), "~1 h")
+        self.assertEqual(build.calc_duration(5 * 3600 + 900, "en"), "~5.3 h")
+        self.assertEqual(build.calc_duration(5000 * 23.0135 * 60, "en"), "~1,918 h")
+        self.assertEqual(build.calc_working_days(7.9 * 3600, "de"), "")
+        self.assertEqual(build.calc_working_days(8 * 3600, "en"), "≈ 1 working day")
+        self.assertEqual(build.calc_working_days(100 * 23.0135 * 60, "de"), "≈ 4,8 Arbeitstage")
+        for page, lang in (("benchmark.html", "de"), ("en/benchmark.html", "en")):
+            with self.subTest(page=page):
+                html = (SITE / page).read_text(encoding="utf-8")
+                context = build.benchmark_context(lang)
+                self.assertIn("data-time-calculator", html)
+                self.assertIn(f'data-out="specscout">{context["calc_ss"]}<', html)
+                self.assertIn(f'data-out="manual">{context["calc_manual"]}<', html)
+                self.assertIn("js/time-calculator.js", html)
+
+    def test_the_csv_leaves_out_the_customers_products(self) -> None:
+        import csv
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("make_benchmark", build.REPO / "_tools" / "make_benchmark.py")
+        make_benchmark = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(make_benchmark)
+        data = json.loads(build.BENCHMARK_FILE.read_text(encoding="utf-8"))
+        text = (build.REPO / "downloads" / "specscout-benchmark.csv").read_text(encoding="utf-8-sig")
+        rows = list(csv.DictReader(text.splitlines()))
+        self.assertEqual(len(rows), data["csv"]["specs"])
+        self.assertEqual(len({row["product"] for row in rows}), data["csv"]["products"])
+        self.assertLess(data["csv"]["specs"], data["test_set"]["specs"])
+        self.assertTrue(make_benchmark.CSV_EXCLUDED_CATEGORIES)
+        self.assertFalse([row for row in rows if row["category"] in make_benchmark.CSV_EXCLUDED_CATEGORIES])
+        self.assertNotIn("(withheld)", text)
+
+
 class PagesTest(unittest.TestCase):
     def test_no_template_tag_is_left_in_a_page(self) -> None:
         leftovers = [p.relative_to(SITE).as_posix() for p in SITE.rglob("*.html") if "{{" in p.read_text(encoding="utf-8")]

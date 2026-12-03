@@ -26,6 +26,7 @@ PAIRS = [
     Pair("index.html", "en/index.html", "monthly", "1.0"),
     Pair("recommerce.html", "en/recommerce.html", "monthly", "0.7"),
     Pair("preise.html", "en/pricing.html", "monthly", "0.7"),
+    Pair("benchmark.html", "en/benchmark.html", "monthly", "0.7"),
     Pair("enterprise.html", "en/enterprise.html", "monthly", "0.6"),
     Pair("sicherheit.html", "en/security.html", "monthly", "0.5"),
     Pair("ueber-uns.html", "en/about.html", "yearly", "0.5"),
@@ -53,6 +54,8 @@ STRINGS = {
         "start_free": "Kostenlos starten",
         "start_free_url": "https://specscout.anora-systems.com/de/access",
         "login": "Anmelden",
+        "web_app": "SpecScout Web-App",
+        "dashboard": "Dashboard",
         "login_url": "https://dashboard.anora-systems.com/de/auth/login",
         "register_url": "https://dashboard.anora-systems.com/de/auth/register",
         "contact": "Kontakt",
@@ -62,10 +65,10 @@ STRINGS = {
         "company": "Unternehmen",
         "legal": "Rechtliches",
         "recommerce": "Re-Commerce",
+        "benchmark": "Benchmark",
         "pricing": "Preise",
         "pricing_href": "preise",
         "security": "Sicherheit &amp; Daten",
-        "security_nav": "Sicherheit",
         "no_translation": "Diese Seite gibt es nur auf Deutsch.",
         "security_href": "sicherheit",
         "about": "Über uns",
@@ -93,6 +96,8 @@ STRINGS = {
         "start_free": "Start free",
         "start_free_url": "https://specscout.anora-systems.com/access",
         "login": "Log in",
+        "web_app": "SpecScout Web App",
+        "dashboard": "Dashboard",
         "login_url": "https://dashboard.anora-systems.com/auth/login",
         "register_url": "https://dashboard.anora-systems.com/auth/register",
         "contact": "Contact",
@@ -102,10 +107,10 @@ STRINGS = {
         "company": "Company",
         "legal": "Legal",
         "recommerce": "Re-commerce",
+        "benchmark": "Benchmark",
         "pricing": "Pricing",
         "pricing_href": "pricing",
         "security": "Security &amp; Data",
-        "security_nav": "Security",
         "no_translation": "This page is only available in English.",
         "security_href": "security",
         "about": "About us",
@@ -134,7 +139,7 @@ STRINGS = {
 # The full menu, in order. Each key is also its label's key in STRINGS ("<key>_nav" a shorter
 # menu label, "<key>_href" its link where the file name differs by language); nav_href() in _build/build.py turns it into a
 # link relative to the page and marks the current page.
-NAV = ["product", "recommerce", "pricing", "security", "docs", "contact"]
+NAV = ["product", "benchmark", "recommerce", "pricing", "docs", "contact"]
 
 # Copied into the build unchanged. Inside folders, names starting with "." or "_" are skipped.
 STATIC = ["assets", "media", "js", "downloads", "demo", "opensource/specscout-dependencies.json", "CNAME"]
