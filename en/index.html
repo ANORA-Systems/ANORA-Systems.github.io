@@ -94,9 +94,9 @@ html_class: scroll-smooth
 
     <section class="border-b border-gray-200 bg-white" aria-label="What sets SpecScout apart">
         <ul class="mx-auto grid grid-cols-1 max-w-7xl gap-6 px-4 py-8 text-sm sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
-            <li class="flex items-start gap-3"><i data-lucide="shield-check" class="mt-0.5 h-5 w-5 shrink-0 text-anoraTeal"></i><span><strong class="text-anoraBlue">Every value confirmed</strong> by two sources or an authoritative one such as the manufacturer</span></li>
+            <li class="flex items-start gap-3"><i data-lucide="shield-check" class="mt-0.5 h-5 w-5 shrink-0 text-anoraTeal"></i><span><strong class="text-anoraBlue">Same quality as manual research</strong>, every value confirmed by two sources or the manufacturer.<br><a href="benchmark" class="font-medium text-anoraTeal hover:underline">Benchmark</a></span></li>
             <li class="flex items-start gap-3"><i data-lucide="link-2" class="mt-0.5 h-5 w-5 shrink-0 text-anoraTeal"></i><span><strong class="text-anoraBlue">Sources and a confidence score</strong> for every single value</span></li>
-            <li class="flex items-start gap-3"><i data-lucide="barcode" class="mt-0.5 h-5 w-5 shrink-0 text-anoraTeal"></i><span><strong class="text-anoraBlue">Search by name and brand</strong>, or by EAN</span></li>
+            <li class="flex items-start gap-3"><i data-lucide="clock" class="mt-0.5 h-5 w-5 shrink-0 text-anoraTeal"></i><span><strong class="text-anoraBlue">{{ bench.seconds }} s per product</strong> instead of about {{ bench.manual_minutes }} minutes of manual research</span></li>
             <li class="flex items-start gap-3"><i data-lucide="server" class="mt-0.5 h-5 w-5 shrink-0 text-anoraTeal"></i><span><strong class="text-anoraBlue">Servers in Germany</strong>, data protection under the GDPR.<br><a href="security" class="font-medium text-anoraTeal hover:underline">Security &amp; data</a></span></li>
         </ul>
     </section>
@@ -169,14 +169,24 @@ html_class: scroll-smooth
             <h2 class="max-w-3xl text-3xl font-bold text-anoraBlue">What you get</h2>
             <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
                 <div class="rounded-xl border border-gray-200 p-6 lg:p-8">
+                    <i data-lucide="gauge" class="h-7 w-7 text-anoraTeal"></i>
+                    <h3 class="mt-4 text-xl font-semibold text-anoraBlue">Hours of research, done in minutes.</h3>
+                    <ul class="mt-4 space-y-3 text-sm leading-relaxed text-gray-600">
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i><span>{{ bench.seconds_exact }} seconds per product on average<span class="text-anoraTeal">*</span> instead of about {{ bench.manual_minutes }} minutes of manual research, at the same quality.</span></li>
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Review instead of research: the confidence score and sources show at a glance where a closer look pays off most.</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i><span>Batch search for several products at once: while SpecScout is working, you can start the next search right away. <a href="{{ bench.batch_url }}" target="_blank" rel="noopener" class="font-medium text-anoraTeal hover:underline">Try it</a></span></li>
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>A specification library makes creating new categories quick and easy.</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i><span>With <a href="pricing" class="font-medium text-anoraTeal hover:underline">Enterprise</a>: a built-in AI assistant that reliably drafts your own specifications.</span></li>
+                    </ul>
+                    <p class="mt-4 text-xs text-gray-400"><span class="text-anoraTeal">*</span>measured in our <a href="benchmark" class="text-anoraTeal hover:underline">benchmark</a> against AI-assisted manual research.</p>
+                </div>
+                <div class="rounded-xl border border-gray-200 p-6 lg:p-8">
                     <i data-lucide="badge-check" class="h-7 w-7 text-anoraTeal"></i>
                     <h3 class="mt-4 text-xl font-semibold text-anoraBlue">Correct, and you can check it.</h3>
                     <ul class="mt-4 space-y-3 text-sm leading-relaxed text-gray-600">
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i><span>As thorough and precise as manual research: {{ bench.found.ss }} of documented specifications found (manual {{ bench.found.man }}), {{ bench.precision.ss }} of answers exactly right (manual {{ bench.precision.man }}). <a href="benchmark" class="font-medium text-anoraTeal hover:underline">Benchmark</a></span></li>
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Every value is confirmed by at least two sources, or by an authoritative source such as the manufacturer.</li>
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Every value comes with its sources and a confidence score.</li>
-                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>When a product comes in variants (say 256 and 512 GB), all values are returned with their sources instead of a guess.</li>
-                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Similar products are filtered out automatically.</li>
-                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Values that can't be confirmed come back as "not found".</li>
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i><span>You decide which sites count: blacklist, trust or exclusively use sources for a brand, a category or both. <a href="api-documentation#search-settings" class="font-medium text-anoraTeal hover:underline">More in the docs</a></span></li>
                     </ul>
                 </div>
@@ -186,21 +196,10 @@ html_class: scroll-smooth
                     <ul class="mt-4 space-y-3 text-sm leading-relaxed text-gray-600">
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>All values are normalised to the unit you want.</li>
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Ranges and dimensions as structured values.</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Products that come in variants (say 256 and 512 GB) get all their values with sources, not a guessed one.</li>
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Consistent specification definitions for every product in a category, so products can be compared reliably.</li>
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Optional fixed value lists per specification; synonyms and other languages are mapped onto those fixed values.</li>
                     </ul>
-                </div>
-                <div class="rounded-xl border border-gray-200 p-6 lg:p-8">
-                    <i data-lucide="gauge" class="h-7 w-7 text-anoraTeal"></i>
-                    <h3 class="mt-4 text-xl font-semibold text-anoraBlue">Hours of research, done in minutes.</h3>
-                    <ul class="mt-4 space-y-3 text-sm leading-relaxed text-gray-600">
-                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i><span>About 17 seconds per product on average<span class="text-anoraTeal">*</span>, instead of searching shop pages and datasheets by hand.</span></li>
-                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Review instead of research: the confidence score and sources show at a glance which values you can trust and which you may want to double-check.</li>
-                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>A specification library to start your categories from makes creating new categories quick and easy.</li>
-                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>With Enterprise: a built-in AI assistant that drafts, adjusts and checks your specifications when you want to define your own.</li>
-                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>With our batch search you can search for several products at once. While SpecScout is working, you can start the next search right away.</li>
-                    </ul>
-                    <p class="mt-4 text-xs text-gray-400"><span class="text-anoraTeal">*</span>measured in August 2026</p>
                 </div>
             </div>
         </div>
@@ -275,7 +274,7 @@ html_class: scroll-smooth
                 </details>
                 <details class="group rounded-xl border border-gray-200 bg-white open:shadow-sm">
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl p-5 font-semibold text-anoraBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-anoraTeal [&::-webkit-details-marker]:hidden">SpecScout uses AI. Couldn't this lead to hallucinations?<i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-anoraTeal transition-transform group-open:rotate-180"></i></summary>
-                    <div class="px-5 pb-5 text-sm leading-relaxed text-gray-600">Yes. That is why SpecScout is built so that a single hallucinated answer does not end up in the result. This way, hallucinations can be detected very reliably and kept out of the result.</div>
+                    <div class="px-5 pb-5 text-sm leading-relaxed text-gray-600">Yes. That is why SpecScout is built so that a single hallucinated answer does not end up in the result. This way, hallucinations can be detected very reliably and kept out of the result. In our <a href="benchmark" class="font-medium text-anoraTeal hover:underline">benchmark</a>, we found no hallucination that made it into the result. The few wrong values almost all go back to sources that state a wrong value themselves. Such sources mislead manual research too: there, as many as {{ bench.wrong_man }} of answers contained no correct value, against {{ bench.wrong_ss }} for SpecScout. That is why every value comes with its sources and a confidence score, so you can check it.</div>
                 </details>
                 <details class="group rounded-xl border border-gray-200 bg-white open:shadow-sm">
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl p-5 font-semibold text-anoraBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-anoraTeal [&::-webkit-details-marker]:hidden">How do I connect SpecScout to my system?<i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-anoraTeal transition-transform group-open:rotate-180"></i></summary>
