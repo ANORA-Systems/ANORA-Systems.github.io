@@ -172,13 +172,13 @@ html_class: scroll-smooth
                     <i data-lucide="gauge" class="h-7 w-7 text-anoraTeal"></i>
                     <h3 class="mt-4 text-xl font-semibold text-anoraBlue">Stunden Recherche, in Minuten erledigt.</h3>
                     <ul class="mt-4 space-y-3 text-sm leading-relaxed text-gray-600">
-                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i><span>Im Schnitt {{ bench.seconds_exact }} Sekunden pro Produkt<span class="text-anoraTeal">*</span> statt rund {{ bench.manual_minutes }} Minuten manueller Recherche, bei gleicher Qualität.</span></li>
+                        <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i><span>{{ bench.seconds_exact }} Sekunden pro Produkt<sup class="top-[-0.2em] text-[1em] text-anoraTeal">*</sup> statt rund {{ bench.manual_minutes }} Minuten manueller Recherche, bei gleicher Qualität.</span></li>
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Prüfen statt recherchieren: Mit Confidence-Wert und Quellen sehen Sie sofort, wo sich ein genauer Blick am meisten lohnt.</li>
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i><span>Batch-Suche für mehrere Produkte gleichzeitig: Während SpecScout arbeitet, können Sie direkt die nächste Suche starten. <a href="{{ bench.batch_url }}" target="_blank" rel="noopener" class="font-medium text-anoraTeal hover:underline">Ausprobieren</a></span></li>
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i>Eine Spezifikationsbibliothek macht das Erstellen neuer Kategorien einfach und schnell.</li>
                         <li class="flex gap-2"><i data-lucide="check" class="mt-1 h-4 w-4 shrink-0 text-anoraTeal"></i><span>Mit <a href="preise" class="font-medium text-anoraTeal hover:underline">Enterprise</a>: eingebauter KI-Assistent, der Ihre eigenen Spezifikationen zuverlässig entwirft.</span></li>
                     </ul>
-                    <p class="mt-4 text-xs text-gray-400"><span class="text-anoraTeal">*</span>gemessen in unserem <a href="benchmark" class="text-anoraTeal hover:underline">Benchmark</a> gegen KI-assistierte manuelle Recherche.</p>
+                    <p class="mt-4 text-xs text-gray-400"><sup class="top-[-0.2em] text-[1em] text-anoraTeal">*</sup>Durchschnitt aus unserem <a href="benchmark" class="text-anoraTeal hover:underline">Benchmark</a> gegen KI-assistierte manuelle Recherche.</p>
                 </div>
                 <div class="rounded-xl border border-gray-200 p-6 lg:p-8">
                     <i data-lucide="badge-check" class="h-7 w-7 text-anoraTeal"></i>
