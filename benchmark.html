@@ -49,7 +49,7 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                             <span class="text-[15px] font-semibold">Mit SpecScout</span>
                             <span class="text-[30px] font-extrabold leading-none tracking-tight tabular-nums text-[#5FD3C9]" data-out="specscout">{{ bench.calc_ss }}</span>
                         </div>
-                        <div class="h-3 rounded-full bg-white/10" aria-hidden="true"><div class="h-3 rounded-full bg-anoraTeal" style="width: max(4px, {{ bench.calc_bar }}%)" data-out="bar"></div></div>
+                        <div class="h-3 rounded-full bg-white/10" aria-hidden="true"><div class="h-3 w-[max(4px,var(--bar))] rounded-full bg-anoraTeal" style="--bar: {{ bench.calc_bar }}%" data-out="bar"></div></div>
                     </div>
                     <div class="flex flex-col gap-2">
                         <div class="flex items-baseline justify-between gap-3">
@@ -115,7 +115,7 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                 <p>* Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
                 <p>** Bei paralleler Recherche mit {{ bench.parallel }} Produkten gleichzeitig, z. B. mithilfe der <a href="{{ bench.batch_url }}" class="font-medium text-anoraTealHover hover:underline">Batch-Suche</a>. Zeit zum Überprüfen kritischer oder unsicherer Werte nicht eingerechnet.</p>
             </div>
-            <p class="max-w-3xl text-[17px] leading-relaxed text-gray-700">Unterm Strich: gleich gründlich, gleich präzise und in diesem Test seltener komplett daneben. Bei Freitext-Spezifikationen liegt die manuelle Recherche noch vorn ({{ bench.kind_rows.text.man }} zu {{ bench.kind_rows.text.ss }} richtige Antworten, <a href="#schwaecher" class="font-medium text-anoraTealHover hover:underline">siehe unten</a>).</p>
+            <p class="max-w-3xl text-[17px] leading-relaxed text-gray-700">Unterm Strich: gleich gründlich und gleich präzise, bei {{ bench.seconds }} Sekunden statt rund {{ bench.manual_minutes }} Minuten Recherche pro Produkt.</p>
         </div>
     </section>
 

@@ -49,7 +49,7 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                             <span class="text-[15px] font-semibold">With SpecScout</span>
                             <span class="text-[30px] font-extrabold leading-none tracking-tight tabular-nums text-[#5FD3C9]" data-out="specscout">{{ bench.calc_ss }}</span>
                         </div>
-                        <div class="h-3 rounded-full bg-white/10" aria-hidden="true"><div class="h-3 rounded-full bg-anoraTeal" style="width: max(4px, {{ bench.calc_bar }}%)" data-out="bar"></div></div>
+                        <div class="h-3 rounded-full bg-white/10" aria-hidden="true"><div class="h-3 w-[max(4px,var(--bar))] rounded-full bg-anoraTeal" style="--bar: {{ bench.calc_bar }}%" data-out="bar"></div></div>
                     </div>
                     <div class="flex flex-col gap-2">
                         <div class="flex items-baseline justify-between gap-3">
@@ -115,7 +115,7 @@ body_class: font-sans text-slate-800 antialiased bg-white flex flex-col min-h-sc
                 <p>* Time to check critical or uncertain values not included.</p>
                 <p>** With parallel research of {{ bench.parallel }} products at a time, for example using <a href="{{ bench.batch_url }}" class="font-medium text-anoraTealHover hover:underline">batch search</a>. Time to check critical or uncertain values not included.</p>
             </div>
-            <p class="max-w-3xl text-[17px] leading-relaxed text-gray-700">In short: just as thorough, just as precise, and in this test completely wrong less often. On free-text specs, manual research is still ahead ({{ bench.kind_rows.text.man }} to {{ bench.kind_rows.text.ss }} right answers, <a href="#weaker" class="font-medium text-anoraTealHover hover:underline">see below</a>).</p>
+            <p class="max-w-3xl text-[17px] leading-relaxed text-gray-700">In short: just as thorough and just as precise, with {{ bench.seconds }} seconds instead of about {{ bench.manual_minutes }} minutes of research per product.</p>
         </div>
     </section>
 

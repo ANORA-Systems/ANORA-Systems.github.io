@@ -90,7 +90,7 @@
             out('manual').textContent = shown.manual;
             out('days').textContent = shown.days;
             out('days').hidden = !shown.days;
-            out('bar').style.width = 'max(4px, ' + barPercent(count, figures).toFixed(3) + '%)';
+            out('bar').style.setProperty('--bar', barPercent(count, figures).toFixed(3) + '%');
             for (const button of presets) button.setAttribute('aria-pressed', String(Number(button.dataset.preset) === count));
         }
 
