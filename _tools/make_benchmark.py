@@ -70,6 +70,8 @@ EXACT = {"correct", "not_applicable", "correct_abstain"}
 BANDS = [(0.97, 1.0), (0.95, 0.97), (0.9, 0.95), (0.85, 0.9), (0.8, 0.85), (0.7, 0.8), (0.0, 0.7)]
 
 KINDS = ["number", "tuple", "yes_no", "text"]
+# The CSV's "data type" column: the spec definition's instance, named in full.
+DATA_TYPES = {"int": "integer", "float": "float", "str": "string", "bool": "boolean"}
 
 # Public names of the grades (the grader's own names stay internal).
 GRADES = {
@@ -303,6 +305,13 @@ def manual_answer(row: dict) -> str:
     return "(not documented)"
 
 
+def data_type(instance: str, spec_kind: str) -> str:
+    """The spec's data type as the CSV names it: the backend's instance (int, float, str,
+    bool) in full, as a tuple when the spec has sub-values (dimensions, ranges)."""
+    name = DATA_TYPES[instance]
+    return f"{name} tuple" if spec_kind == "tuple" else name
+
+
 def csv_text(slots: dict, rows: list[dict], dataset: dict) -> str:
     cases = {case["benchmark_case_id"]: case for case in dataset["cases"]}
     golden = {(label["benchmark_case_id"], label["spec_name"].strip().lower()): label for label in dataset["golden"]}
@@ -310,7 +319,7 @@ def csv_text(slots: dict, rows: list[dict], dataset: dict) -> str:
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow([
-        "product", "brand", "category", "difficulty", "spec", "kind of spec",
+        "product", "brand", "category", "difficulty", "spec", "data type",
         "reference", "reference value", "reference unit", "reference other accepted values",
         "SpecScout values", "SpecScout units", "SpecScout confidence", "SpecScout sources", "SpecScout grade",
         "manual research value", "manual research grade",
@@ -330,7 +339,7 @@ def csv_text(slots: dict, rows: list[dict], dataset: dict) -> str:
             case["category_name"],
             DIFFICULTY[case["difficulty"]],
             slot["spec_name"],
-            {"number": "number", "tuple": "dimensions or multi-part", "yes_no": "yes/no", "text": "text"}[row["spec_kind"]],
+            data_type(slot["spec_instance"], row["spec_kind"]),
             STATES[row["final_state"]],
             text_of(label["value"]) if row["final_state"] == "documented" else "",
             (label["unit"] or "") if row["final_state"] == "documented" else "",
