@@ -25,8 +25,9 @@
             categoryPlaceholder: 'z. B. Smartphone',
             search: 'Suchen',
             searching: 'Suche läuft …',
-            noOptions: 'Kein passendes Beispiel. Diese Vorschau zeigt nur gespeicherte Suchen.',
-            searchLive: 'Ihr Produkt live suchen →',
+            noOptions: 'Kein passendes Beispiel.',
+            tryExample: 'Wählen Sie ein vorhandenes oder',
+            searchLive: 'testen Sie Ihr Produkt kostenlos in der Live-Suche →',
             clearAll: 'Alle Felder leeren',
             needProduct: 'Bitte geben Sie einen Produktnamen ein.',
             input: 'Eingabe',
@@ -57,8 +58,9 @@
             categoryPlaceholder: 'e.g. Smartphone',
             search: 'Search',
             searching: 'Searching …',
-            noOptions: 'No matching example. This preview only shows saved searches.',
-            searchLive: 'Search your product live →',
+            noOptions: 'No matching example.',
+            tryExample: 'Pick an existing one or',
+            searchLive: 'try your product in the live search for free →',
             clearAll: 'Clear all fields',
             needProduct: 'Please enter a product name.',
             input: 'Input',
@@ -258,10 +260,10 @@
                 const item = el('li', 'cursor-pointer px-3 py-2 hover:bg-gray-50');
                 item.id = `${listId}-0`;
                 item.setAttribute('role', 'option');
-                const link = el('a', 'mt-1 block font-semibold text-anoraTeal hover:underline', TEXT.searchLive);
+                const link = el('a', 'font-semibold text-anoraTeal hover:underline', TEXT.searchLive);
                 link.href = liveUrl;
                 link.tabIndex = -1;
-                item.append(el('span', 'block text-gray-500', TEXT.noOptions), link);
+                item.append(el('span', 'text-gray-500', `${TEXT.noOptions} ${TEXT.tryExample} `), link);
                 // Keep the focus in the field (its blur would close the list before the click);
                 // a click on the text follows the link as well.
                 item.addEventListener('mousedown', (event) => event.preventDefault());
@@ -624,9 +626,9 @@
                 if (!match) {
                     // The same words as the dropdown's empty choice.
                     const note = el('p', look.note);
-                    const link = el('a', `${look.noteLink} mt-1 block`, TEXT.searchLive);
+                    const link = el('a', look.noteLink, TEXT.searchLive);
                     link.href = startUrl;
-                    note.append(el('span', 'block', TEXT.noOptions), link);
+                    note.append(document.createTextNode(`${TEXT.noOptions} ${TEXT.tryExample} `), link);
                     result.replaceChildren(withActions(note));
                     return;
                 }
