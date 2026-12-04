@@ -40,14 +40,14 @@ TEXT = {
     "de": {
         "headline": "Vollständige, filterbare Produktdaten. Ohne manuelle Recherche.",
         "subline": "Jeder Wert mit Quellen und Confidence-Wert. 20 Suchen im Monat kostenlos.",
-        "card": "SpecScout · Beispielsuche",
+        "card": "SpecScout Beispielsuche",
         "product": "Galaxy S25 Ultra · Samsung · Smartphone",
         "sources": "Quellen",
     },
     "en": {
         "headline": "Complete, filterable product data. Without manual research.",
         "subline": "Every value with sources and a confidence score. 20 searches a month for free.",
-        "card": "SpecScout · Example search",
+        "card": "SpecScout example search",
         "product": "Galaxy S25 Ultra · Samsung · Smartphone",
         "sources": "sources",
     },
