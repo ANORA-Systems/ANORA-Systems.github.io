@@ -262,6 +262,8 @@
                 item.setAttribute('role', 'option');
                 const link = el('a', 'font-semibold text-anoraTeal hover:underline', TEXT.searchLive);
                 link.href = liveUrl;
+                link.target = '_blank';
+                link.rel = 'noopener';
                 link.tabIndex = -1;
                 item.append(el('span', 'text-gray-500', `${TEXT.noOptions} ${TEXT.tryExample} `), link);
                 // Keep the focus in the field (its blur would close the list before the click);
@@ -628,6 +630,8 @@
                     const note = el('p', look.note);
                     const link = el('a', look.noteLink, TEXT.searchLive);
                     link.href = startUrl;
+                    link.target = '_blank';
+                    link.rel = 'noopener';
                     note.append(document.createTextNode(`${TEXT.noOptions} ${TEXT.tryExample} `), link);
                     result.replaceChildren(withActions(note));
                     return;
