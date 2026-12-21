@@ -1,0 +1,5 @@
+{
+  "//": "Not an npm project: this file only tells Node to read js/*.js and _tests/*.test.js as CommonJS (require, module.exports). Without it, Node takes the module type from the nearest package.json above the repo, if any, and `node --test` fails with 'require is not defined in ES module scope'. The build does not publish it.",
+  "private": true,
+  "type": "commonjs"
+}
