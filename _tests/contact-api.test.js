@@ -45,8 +45,9 @@ test('clock: m:ss with seconds padded and fractions rounded up', () => {
     assert.equal(api.clock(0), '0:00');
 });
 
-// Builds a fetch stand-in that answers with the given status and headers.
-function fakeFetch(status, headers = {}) {
+// Builds a fetch stand-in that answers with the given status, headers and JSON
+// body; without a body, reading it throws as for a proxy's HTML error page.
+function fakeFetch(status, headers = {}, body) {
     const calls = [];
     const fn = async (url, options) => {
         calls.push({ url, options });
@@ -54,6 +55,10 @@ function fakeFetch(status, headers = {}) {
             ok: status >= 200 && status < 300,
             status,
             headers: { get: (name) => headers[name.toLowerCase()] ?? null },
+            json: async () => {
+                if (body === undefined) throw new SyntaxError('no JSON');
+                return body;
+            },
         };
     };
     fn.calls = calls;
@@ -71,6 +76,7 @@ async function withFetch(fn, body) {
 }
 
 const message = { subject: 'Message from Jane Doe', message: 'Hello', senderEmail: 'jane@example.com', website: '' };
+const usedUp = { code: 'contact_request_rate_limit_exceeded' };
 
 // The backend refuses a longer message with a validation error, which the
 // visitor would only see as "could not be sent". The Enterprise request can
@@ -151,19 +157,48 @@ test('send: posts the body the backend expects', async () => {
 });
 
 test('send: 429 with Retry-After gives busy with the wait', async () => {
-    const result = await withFetch(fakeFetch(429, { 'retry-after': '1260' }), () => api.send(message));
+    const result = await withFetch(fakeFetch(429, { 'retry-after': '1260' }, usedUp), () => api.send(message));
     assert.deepEqual(result, { status: 'busy', retryAfter: 1260 });
 });
 
 test('send: 429 without a readable Retry-After gives busy without a wait', async () => {
-    assert.deepEqual(await withFetch(fakeFetch(429), () => api.send(message)), { status: 'busy', retryAfter: null });
-    assert.deepEqual(await withFetch(fakeFetch(429, { 'retry-after': 'soon' }), () => api.send(message)),
+    assert.deepEqual(await withFetch(fakeFetch(429, {}, usedUp), () => api.send(message)), { status: 'busy', retryAfter: null });
+    assert.deepEqual(await withFetch(fakeFetch(429, { 'retry-after': 'soon' }, usedUp), () => api.send(message)),
         { status: 'busy', retryAfter: null });
 });
 
-test('send: other errors and network failures give failed', async () => {
-    assert.deepEqual(await withFetch(fakeFetch(503, { 'retry-after': '60' }), () => api.send(message)), { status: 'failed' });
-    assert.deepEqual(await withFetch(fakeFetch(403), () => api.send(message)), { status: 'failed' });
+test('send: each answer is told apart by its code, not its status', async () => {
+    const cases = [
+        [400, 'human_check_failed', { status: 'checkFailed' }],
+        [429, 'human_check_busy', { status: 'checkBusy', retryAfter: 60 }],
+        [429, 'contact_request_rate_limit_exceeded', { status: 'busy', retryAfter: 60 }],
+        [503, 'human_check_unavailable', { status: 'checkUnavailable', retryAfter: 60 }],
+        [503, 'contact_request_delivery_failed', { status: 'failed' }],
+        [403, 'contact_request_origin_not_allowed', { status: 'failed' }],
+        [429, 'something_new', { status: 'failed' }],
+    ];
+    for (const [status, code, expected] of cases) {
+        const fetch = fakeFetch(status, { 'retry-after': '60' }, { code });
+        assert.deepEqual(await withFetch(fetch, () => api.send(message)), expected, code);
+    }
+});
+
+test('send: an error without a JSON body counts as failed', async () => {
+    for (const status of [429, 503]) {
+        assert.deepEqual(await withFetch(fakeFetch(status, { 'retry-after': '60' }), () => api.send(message)), { status: 'failed' });
+    }
+});
+
+test('send: the token goes along as human_check_token, and is left out when there is none', async () => {
+    const withToken = fakeFetch(204);
+    await withFetch(withToken, () => api.send({ ...message, humanCheckToken: 'tok' }));
+    assert.equal(JSON.parse(withToken.calls[0].options.body).human_check_token, 'tok');
+    const without = fakeFetch(204);
+    await withFetch(without, () => api.send(message));
+    assert.equal('human_check_token' in JSON.parse(without.calls[0].options.body), false);
+});
+
+test('send: a network failure gives failed', async () => {
     const offline = async () => { throw new TypeError('Failed to fetch'); };
     assert.deepEqual(await withFetch(offline, () => api.send(message)), { status: 'failed' });
 });
@@ -211,17 +246,44 @@ test('countdown: stopping it calls neither tick nor done again', (t) => {
 test('send: a request still open after 20 seconds is given up and counts as failed', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     // Like the browser's fetch: rejects once the signal aborts.
+    let signal;
     const hanging = (url, options) => new Promise((resolve, reject) => {
+        ({ signal } = options);
         options.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
     });
     const pending = withFetch(hanging, () => api.send(message));
     t.mock.timers.tick(19_999);
     let settled = false;
     pending.then(() => { settled = true; });
-    await Promise.resolve();
+    await new Promise(setImmediate);
+    assert.ok(signal instanceof AbortSignal);
     assert.equal(settled, false);
     t.mock.timers.tick(1);
     assert.deepEqual(await pending, { status: 'failed' });
+});
+
+test('send: the 20 seconds also cover a body that never arrives after the headers', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    // Like the browser's fetch: the headers are here, reading the body stays
+    // open until the signal aborts.
+    let signal;
+    const stalled = async (url, options) => (signal = options.signal, {
+        ok: false,
+        status: 503,
+        headers: { get: () => null },
+        json: () => new Promise((resolve, reject) => {
+            options.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+        }),
+    });
+    let result = 'still open';
+    withFetch(stalled, () => api.send(message)).then((value) => { result = value; });
+    // Lets send() get as far as reading the body (setImmediate is not mocked).
+    await new Promise(setImmediate);
+    assert.ok(signal instanceof AbortSignal);
+    assert.equal(result, 'still open');
+    t.mock.timers.tick(20_000);
+    await new Promise(setImmediate);
+    assert.deepEqual(result, { status: 'failed' });
 });
 
 test('countdown: a wait of zero ends on the next turn, after countdown() has returned', (t) => {
@@ -275,7 +337,7 @@ test('wait: both forms follow one wait, and a form opened during it joins', (t) 
     stops.forEach((stop) => stop());
 });
 
-test('wait: a new 429 during the wait restarts it with the newer time', (t) => {
+test('wait: a new answer for the same reason restarts it with the newer time, also a shorter one', (t) => {
     t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 0 });
     const api = freshApi();
     const events = [];
@@ -289,6 +351,104 @@ test('wait: a new 429 during the wait restarts it with the newer time', (t) => {
     assert.deepEqual(events, ['start', 5, 4, 'start', 2, 1, 'done']);
     assert.equal(api.waiting(), false);
     stop();
+});
+
+// Two limits can hold the button, and it is free only when both are over.
+test('wait: a shorter wait for another reason changes nothing', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 0 });
+    const api = freshApi();
+    const events = [];
+    const stop = api.onWait({ start: (reason) => events.push(reason), tick: (left) => events.push(left), done: () => events.push('done') });
+    api.startWait(4, 'busy');
+    t.mock.timers.tick(1000);
+    api.startWait(2, 'checkUnavailable');
+    // Ends at the same time as the running one.
+    api.startWait(3, 'checkBusy');
+    assert.equal(api.waitReason(), 'busy');
+    for (let i = 0; i < 3; i += 1) t.mock.timers.tick(1000);
+    assert.deepEqual(events, ['busy', 4, 3, 2, 1, 'done']);
+    assert.equal(api.waiting(), false);
+    stop();
+});
+
+test('wait: one for another reason that ends later takes over, with its reason', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 0 });
+    const api = freshApi();
+    const events = [];
+    const stop = api.onWait({ start: (reason) => events.push(reason), tick: (left) => events.push(left), done: () => events.push('done') });
+    api.startWait(4, 'checkBusy');
+    t.mock.timers.tick(1000);
+    t.mock.timers.tick(1000);
+    // Shorter than the first one was, but it ends later.
+    api.startWait(3, 'busy');
+    assert.equal(api.waitReason(), 'busy');
+    for (let i = 0; i < 3; i += 1) t.mock.timers.tick(1000);
+    assert.deepEqual(events, ['checkBusy', 4, 3, 2, 'busy', 3, 2, 1, 'done']);
+    assert.equal(api.waitReason(), null);
+    // The end of a wait that is over holds nothing back.
+    api.startWait(1, 'checkBusy');
+    assert.equal(api.waitReason(), 'checkBusy');
+    t.mock.timers.tick(1000);
+    stop();
+});
+
+test('wait: a replaced wait hands over to the next limit still running', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 0 });
+    const api = freshApi();
+    const events = [];
+    const stop = api.onWait({ start: (reason) => events.push(reason), tick: (left) => events.push(left), done: () => events.push('done') });
+    api.startWait(4, 'busy');
+    api.startWait(8, 'checkBusy');
+    // The newer time for the check ends before the hourly limit does.
+    api.startWait(2, 'checkBusy');
+    assert.equal(api.waitReason(), 'busy');
+    for (let i = 0; i < 4; i += 1) t.mock.timers.tick(1000);
+    assert.deepEqual(events, ['busy', 4, 'checkBusy', 8, 'busy', 4, 3, 2, 1, 'done']);
+    assert.equal(api.waiting(), false);
+    stop();
+});
+
+test('wait: a limit that is over does not come back when a longer one is replaced', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 0 });
+    const api = freshApi();
+    api.startWait(2, 'busy');
+    api.startWait(9, 'checkBusy');
+    for (let i = 0; i < 3; i += 1) t.mock.timers.tick(1000);
+    api.startWait(1, 'checkBusy');
+    assert.equal(api.waitReason(), 'checkBusy');
+    t.mock.timers.tick(1000);
+    assert.equal(api.waiting(), false);
+});
+
+test('wait: an answer that changes neither reason nor end is not told again', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 0 });
+    const api = freshApi();
+    const events = [];
+    const stop = api.onWait({ start: (reason) => events.push(reason), tick: (left) => events.push(left), done: () => events.push('done') });
+    api.startWait(3, 'busy');
+    api.startWait(3, 'busy');
+    // Hidden behind the longer one, both when it starts and when it changes.
+    api.startWait(1, 'checkBusy');
+    api.startWait(2, 'checkBusy');
+    for (let i = 0; i < 3; i += 1) t.mock.timers.tick(1000);
+    assert.deepEqual(events, ['busy', 3, 2, 1, 'done']);
+    stop();
+});
+
+test('wait: every form learns the reason, also one that joins later', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 0 });
+    const api = freshApi();
+    const reasons = [];
+    const listener = { start: (reason) => reasons.push(reason), tick() {}, done() {} };
+    const stops = [api.onWait(listener)];
+    assert.equal(api.waitReason(), null);
+    api.startWait(5, 'checkBusy');
+    stops.push(api.onWait(listener));
+    assert.deepEqual(reasons, ['checkBusy', 'checkBusy']);
+    assert.equal(api.waitReason(), 'checkBusy');
+    t.mock.timers.tick(5000);
+    assert.equal(api.waitReason(), null);
+    stops.forEach((stop) => stop());
 });
 
 test('wait: zero or a missing time starts no wait', () => {

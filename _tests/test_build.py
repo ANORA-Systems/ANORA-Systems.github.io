@@ -248,6 +248,48 @@ class PagesTest(unittest.TestCase):
                 self.assertEqual(re.findall(r'data-error-text="(\w+)"', html), kinds)
                 self.assertRegex(html, r'data-error-text="tooLong"[^>]*>[^<]*<span data-over></span>')
 
+    def test_a_form_without_its_script_sends_nothing(self) -> None:
+        # If js/contact-form.js does not load, the browser submits the form itself. Without a
+        # method that is a GET, which puts the name, email address and message into the page's
+        # address. "dialog" does nothing for a form that is not inside a <dialog>.
+        for page in ("contact.html", "enterprise.html", "en/contact.html", "en/enterprise.html"):
+            with self.subTest(page=page):
+                html = (SITE / page).read_text(encoding="utf-8")
+                forms = re.findall(r"<form[^>]*>", html)
+                self.assertEqual(len(forms), 1)
+                self.assertIn(' method="dialog"', forms[0])
+                self.assertNotIn("formmethod", html)
+                self.assertNotIn("<dialog", html)
+
+    def test_every_form_page_has_the_human_check(self) -> None:
+        # js/human-check.js fills the [data-human-check] of js/contact-form.js. A page
+        # without one, or with the scripts in another order, has a form that cannot send.
+        css = (SITE / "assets" / "css" / "site.css").read_text(encoding="utf-8")
+        self.assertTrue(".min-h-14{" in css, "the class that reserves the box's height is not in site.css")
+        for page in ("contact.html", "enterprise.html", "en/contact.html", "en/enterprise.html"):
+            with self.subTest(page=page):
+                html = (SITE / page).read_text(encoding="utf-8")
+                boxes = re.findall(r"<div data-human-check[^>]*></div>", html)
+                self.assertEqual(len(boxes), 1)
+                self.assertEqual(html.count("data-human-check"), 1)
+                # As high as the box, so nothing jumps when the script fills it.
+                self.assertRegex(boxes[0], r'class="[^"]*\bmin-h-14\b')
+                trap, box, error = (html.index(part) for part in ('name="website"', "data-human-check", "data-error>"))
+                self.assertLess(trap, box)
+                self.assertLess(box, error)
+                scripts = re.findall(r'<script src="(?:\.\./)?js/([\w-]+\.js)', html)
+                for form in ("contact-form.js", "call-scheduler.js"):
+                    self.assertLess(scripts.index("human-check.js"), scripts.index(form))
+
+    def test_privacy_pages_name_the_human_check_of_the_forms(self) -> None:
+        # B.2 to B.4 describe what the forms do; each has to point at the check in A.13.
+        for page in ("datenschutz.html", "en/privacy.html"):
+            html = (SITE / page).read_text(encoding="utf-8")
+            for section, following in (("B.2", "B.3"), ("B.3", "B.4"), ("B.4", "C.1")):
+                with self.subTest(page=page, section=section):
+                    text = html.split(f">{section} ", 1)[1].split(f">{following} ", 1)[0]
+                    self.assertIn("(A.13)", text)
+
     def test_structured_data_is_valid_json(self) -> None:
         for page in SITE.rglob("*.html"):
             for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.read_text(encoding="utf-8"), re.S):

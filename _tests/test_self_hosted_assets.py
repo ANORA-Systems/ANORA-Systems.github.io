@@ -16,6 +16,7 @@ The folder starts with an underscore so it is never published.
 
 from __future__ import annotations
 
+import hashlib
 import re
 import unittest
 from html.parser import HTMLParser
@@ -65,6 +66,15 @@ FETCHING_LINK_RELS = {
 SRC_TAGS = {"script", "img", "source", "iframe", "embed", "video", "audio", "track", "input"}
 CSS_URL = re.compile(r"url\(\s*['\"]?([^'\")]+)['\"]?\s*\)")
 CSS_REMOTE_IMPORT = re.compile(r"@import\s+(?:url\()?\s*['\"]?(?:https?:)?//", re.IGNORECASE)
+
+# The human check (Cap) in assets/cap/, byte for byte as published on npm: @cap.js/widget 0.1.67,
+# @cap.js/wasm 0.0.8 and pako 2.1.0. The dashboard and the web UI use the same versions.
+CAP_SHA256 = {
+    "cap.min.js": "bbdacd5a50140f3c0e092db5b9e27db1b7104fd28a93c066fe03ff99f59ea58e",
+    "cap_wasm_bg.wasm": "e4f3c00246a775193661f9277ca1288cd310a6514de166ecc2176ccd26fb06a9",
+    "hashwx.wasm": "b1a0dbb3ef444d3c7069e0a5e0a0273ffa4cf8fef62cbbe43761c02f7cd6aff5",
+    "pako_inflate.min.js": "fa226c8e1e3556993260e6a5c1fe94e225da59b3418a06811fdc51d308f8bb43",
+}
 
 
 def published_files(suffix: str) -> list[Path]:
@@ -182,10 +192,21 @@ class SelfHostedAssetsTest(unittest.TestCase):
             collector.feed(page.read_text(encoding="utf-8"))
             scripts.append((page, "\n".join(collector.inline_code)))
         for path, code in scripts:
+            # The unchanged Cap widget names three jsDelivr files as its defaults. Our loader
+            # js/human-check.js replaces all three with the files beside it, and has its own test.
+            if path.relative_to(SITE).as_posix() == "assets/cap/cap.min.js":
+                continue
             for host in FONT_AND_ICON_HOSTS:
                 if re.search(rf"(?:https?:)?//{re.escape(host)}", code):
                     problems.append(f"{path.relative_to(SITE).as_posix()} loads from {host}")
         self.assertEqual(problems, [])
+
+    def test_cap_files_are_the_pinned_versions(self) -> None:
+        cap = SITE / "assets" / "cap"
+        for name, expected in CAP_SHA256.items():
+            with self.subTest(name):
+                self.assertTrue((cap / name).is_file(), f"assets/cap/{name} is missing")
+                self.assertEqual(hashlib.sha256((cap / name).read_bytes()).hexdigest(), expected)
 
     def test_the_human_check_licences_are_linked_and_complete(self) -> None:
         cap = SITE / "assets" / "cap"
@@ -213,6 +234,21 @@ class SelfHostedAssetsTest(unittest.TestCase):
                 text = (cap / licence).read_text(encoding="utf-8")
                 for part in texts:
                     self.assertIn(part, text)
+
+    def test_the_cap_loader_replaces_the_widgets_jsdelivr_addresses(self) -> None:
+        # The widget reads these settings from window; without them it loads the files from jsDelivr
+        # and names our origin in its link to trycap.dev.
+        code = (SITE / "js" / "human-check.js").read_text(encoding="utf-8")
+        request = "script.src = capFile('cap.min.js')"
+        self.assertEqual(code.count(request), 1)
+        before = code[:code.index(request)]
+        for name in ("CAP_CUSTOM_WASM_URL", "CAP_CUSTOM_HASHWX_URL", "CAP_PAKO_URL"):
+            with self.subTest(name):
+                files = re.findall(rf"window\.{name} = capFile\('([^']+)'\);", before)
+                self.assertEqual(len(files), 1, f"js/human-check.js must set {name} before it requests the widget")
+                self.assertTrue((SITE / "assets" / "cap" / files[0]).is_file(), f"assets/cap/{files[0]} is missing")
+        self.assertIn("window.CAP_DISABLE_WIDGET_REF = true;", before)
+        self.assertRegex(before, r"window\.CAP_CUSTOM_FETCH = fetchWithin\(")
 
     def test_every_page_links_the_fonts_and_the_compiled_css(self) -> None:
         # The Tailwind config sets Inter; without fonts.css a page falls back to Arial, and

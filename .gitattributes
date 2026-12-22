@@ -1,2 +1,5 @@
 # Git hooks are shell scripts: with CRLF line endings /bin/sh fails on Linux and macOS.
 .githooks/* text eol=lf
+
+# The human check's files are pinned by checksum: stored and checked out byte for byte.
+assets/cap/** -text
