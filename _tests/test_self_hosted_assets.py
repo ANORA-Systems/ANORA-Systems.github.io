@@ -187,6 +187,33 @@ class SelfHostedAssetsTest(unittest.TestCase):
                     problems.append(f"{path.relative_to(SITE).as_posix()} loads from {host}")
         self.assertEqual(problems, [])
 
+    def test_the_human_check_licences_are_linked_and_complete(self) -> None:
+        cap = SITE / "assets" / "cap"
+        # hashwx.wasm is HashWX under the LGPL, not Cap's Apache 2.0, though its npm package
+        # says otherwise. The LGPL builds on the GPL, so both texts ship, with the source commit.
+        hashwx_source = "tevador/hashwx/tree/74b567a31276a4c5d7cb232a5b7639467f49f961"
+        parts = {
+            "LICENSE-cap.txt": ("Apache License", "Copyright 2025 Tiago"),
+            "LICENSE-hashwx.txt": (
+                "GNU LESSER GENERAL PUBLIC LICENSE",
+                "GNU GENERAL PUBLIC LICENSE",
+                "Copyright (c) 2020-2026 tevador",
+                f"https://github.com/{hashwx_source}",
+            ),
+            "LICENSE-pako.txt": ("The MIT License", "Jean-loup Gailly"),
+        }
+        for licence, texts in parts.items():
+            for page in ("open-source-lizenzen.html", "en/open-source-licenses.html"):
+                with self.subTest(page=page, licence=licence):
+                    html = (SITE / page).read_text(encoding="utf-8")
+                    self.assertIn(f'assets/cap/{licence}"', html)
+                    self.assertIn(f'href="https://github.com/{hashwx_source}"', html)
+            with self.subTest(licence=licence):
+                self.assertTrue((cap / licence).is_file(), f"assets/cap/{licence} is missing")
+                text = (cap / licence).read_text(encoding="utf-8")
+                for part in texts:
+                    self.assertIn(part, text)
+
     def test_every_page_links_the_fonts_and_the_compiled_css(self) -> None:
         # The Tailwind config sets Inter; without fonts.css a page falls back to Arial, and
         # without site.css it has no styles at all.
