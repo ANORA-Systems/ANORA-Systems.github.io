@@ -337,6 +337,8 @@
         // By hand: a link to the page's own address with a #fragment only scrolls.
         link.addEventListener('click', (event) => {
             event.preventDefault();
+            // Without js/keep-fields.js it only reloads.
+            if (window.AnoraKeepFields) window.AnoraKeepFields.keep(location.pathname);
             location.reload();
         });
         return link;

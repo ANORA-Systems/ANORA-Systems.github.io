@@ -401,7 +401,7 @@ function openPage(source = SOURCE) {
     const head = new Node('head');
     let defined = false;
     const widgets = [];
-    const location = { href: 'https://site.test/contact', reloads: 0, reload() { this.reloads += 1; } };
+    const location = { href: 'https://site.test/contact', pathname: '/contact', reloads: 0, reload() { this.reloads += 1; } };
     focusedNode = null;
     const document = {
         get activeElement() { return focusedNode && focusedNode.isConnected ? focusedNode : page; },
@@ -990,6 +990,17 @@ test('lines: the blocked line\'s link loads the page again', async () => {
     const click = new Event('click', { cancelable: true });
     reload.dispatchEvent(click);
     assert.deepEqual([click.defaultPrevented, page.location.reloads], [true, 1]);
+});
+
+test('lines: the reload keeps what was typed first', async () => {
+    const { page, box, widget, host } = await openForm();
+    const calls = [];
+    page.window.AnoraKeepFields = { keep: (to) => calls.push([to, page.location.reloads]) };
+    widget().fail('instr_blocked');
+    await settle();
+    box.refuse();
+    host.all('a')[0].dispatchEvent(new Event('click', { cancelable: true }));
+    assert.deepEqual([calls, page.location.reloads], [[['/contact', 0]], 1]);
 });
 
 test('focus: goes to the box, and says when there is none', async () => {

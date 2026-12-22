@@ -206,7 +206,8 @@
     }
 
     // Hide the form and show the matching confirmation. The check goes with the
-    // form, so that no new one starts behind it.
+    // form, so that no new one starts behind it. data-sent tells
+    // js/keep-fields.js to leave the fields behind.
     function finish(how, data) {
         request += 1;
         setSending(false);
@@ -215,6 +216,7 @@
         const panel = el.done[how];
         const emailNode = panel.querySelector('[data-done-email]');
         if (emailNode) emailNode.textContent = data.email;
+        form.dataset.sent = '';
         form.classList.add('hidden');
         panel.classList.remove('hidden');
         const heading = panel.querySelector('[data-heading]');

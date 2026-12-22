@@ -62,8 +62,8 @@ class El {
     insertAdjacentHTML() {}
     focus() { if (!this.disabled) doc.activeElement = this; }
     reset() {}
-    showModal() {}
-    close() { this.fire('close'); }
+    showModal() { this.open = true; }
+    close() { this.open = false; this.fire('close'); }
 }
 class Select extends El {}
 class Radios extends Array {}
@@ -182,6 +182,7 @@ function load(t, { enterprise = false, without = [] } = {}) {
         fields: form.values,
         check: checks.get(form),
         host: form.querySelector('[data-human-check]'),
+        markedSent: () => 'sent' in form.dataset,
         button: form.querySelector('[data-submit]'),
         errorLink: form.querySelector('[data-action="mail"]'),
         open() {},
@@ -195,10 +196,15 @@ function load(t, { enterprise = false, without = [] } = {}) {
         fields: callForm.values,
         check: checks.get(callForm),
         host: dialog.querySelector('[data-human-check]'),
+        markedSent: () => 'sent' in callForm.dataset,
         button: dialog.querySelector('[data-submit]'),
         errorLink: dialog.querySelector('[data-action="mail"]'),
         step,
         close: () => dialog.close(),
+        isOpen: () => dialog.open,
+        // How many chosen times the summary lists.
+        times: () => (dialog.querySelector('[data-picks="summary"]').innerHTML.match(/<li/g) || []).length,
+        next: () => dialog.fire('click', { target: Object.assign(new El(), { dataset: { action: 'next' } }) }),
         live: () => dialog.querySelector('[data-live]').textContent,
         // Opens the dialog and picks the first time.
         open() {
@@ -217,7 +223,7 @@ function load(t, { enterprise = false, without = [] } = {}) {
         },
         confirmations: () => (step() === 3 ? [dialog.querySelector('[data-done-title]').textContent === 'Vielen Dank!' ? 'sent' : 'mail'] : []),
     };
-    return { contact, call, sent, checks, tick: (ms) => t.mock.timers.tick(ms) };
+    return { window, contact, call, sent, checks, tick: (ms) => t.mock.timers.tick(ms) };
 }
 
 // Lets the answer run through send() and the form; setImmediate is not mocked.
@@ -250,12 +256,14 @@ for (const { name, key, enterprise } of FORMS) {
     test(`${name}: a sent message carries the token and shows the confirmation`, async (t) => {
         const { page, form } = start(t);
         assert.equal(form.submit().prevented, true);
+        assert.equal(form.markedSent(), false);
         assert.equal(form.button.disabled, true);
         assert.equal(page.sent[0].human_check_token, 'the-token');
         assert.equal(page.sent[0].sender_email, 'jane@example.com');
         assert.match(page.sent[0].message, /Hallo/);
         await page.sent[0].answer(SENT);
         assert.deepEqual(form.confirmations(), ['sent']);
+        assert.equal(form.markedSent(), true);
         assert.equal(form.error(), null);
         assert.equal(form.check.box, false);
     });
@@ -442,6 +450,109 @@ test('call request: picking a time is read out without contact-api.js too', (t) 
     call.open();
     tick(100);
     assert.match(call.live(), /hinzugefügt/);
+});
+
+// ---- The dialog after a reload (js/keep-fields.js) ----------------------------
+
+const reopened = (t, state) => {
+    t.mock.timers.reset();
+    const page = load(t);
+    page.window.AnoraCallScheduler.restore(state);
+    return page;
+};
+
+test('call request: after a reload the dialog is open again at its step, with its times', (t) => {
+    const { call, window } = load(t);
+    assert.equal(window.AnoraCallScheduler.state(), null);
+    call.open();
+    call.next();
+    const state = JSON.parse(JSON.stringify(window.AnoraCallScheduler.state()));
+    const again = reopened(t, state);
+    assert.deepEqual([again.call.isOpen(), again.call.step(), again.call.times()], [true, 2, 1]);
+    assert.deepEqual(again.window.AnoraCallScheduler.state(), state);
+});
+
+test('call request: times that are over or not offered do not come back', (t) => {
+    const { call, window } = load(t);
+    call.open();
+    call.next();
+    const state = window.AnoraCallScheduler.state();
+    const [good] = state.picks;
+    const past = Date.UTC(2026, 9, 13, 8);
+    const some = reopened(t, { ...state, picks: [past, good, good + 60000] });
+    assert.deepEqual([some.call.step(), some.window.AnoraCallScheduler.state().picks], [2, [good]]);
+    const none = reopened(t, { ...state, picks: [past] });
+    assert.deepEqual([none.call.isOpen(), none.call.step(), none.call.times()], [true, 1, 0]);
+});
+
+test('call request: a closed dialog stays closed and keeps its times, a sent one keeps nothing', async (t) => {
+    const { call, window } = load(t);
+    call.open();
+    call.next();
+    call.close();
+    const again = reopened(t, window.AnoraCallScheduler.state());
+    assert.equal(Boolean(again.call.isOpen()), false);
+    again.call.open();
+    assert.equal(again.call.step(), 2);
+
+    t.mock.timers.reset();
+    const page = load(t);
+    page.call.open();
+    page.call.submit();
+    await page.sent[0].answer(SENT);
+    assert.deepEqual([page.call.step(), page.window.AnoraCallScheduler.state()], [3, null]);
+    page.call.close();
+    assert.equal(page.call.markedSent(), true);
+    page.call.open();
+    assert.equal(page.call.markedSent(), false, 'a new request');
+});
+
+test('call request: the next request has a fresh check before anything is sent', async (t) => {
+    const { call, sent } = load(t);
+    call.open();
+    call.submit();
+    await sent[0].answer(SENT);
+    call.close();
+    call.check.calls.length = 0;
+    call.open();
+    assert.ok(call.check.calls.includes('renew'));
+    assert.equal(call.check.box, true);
+});
+
+for (const [answer, message] of [[CHECK_BUSY, { error: null, line: 'busy' }], [LIMIT, { error: 'wait', line: null }]]) {
+    test(`call request: the next request says why it is held by a wait for ${answer.code}`, async (t) => {
+        const { call, contact, sent } = load(t);
+        call.open();
+        call.submit();
+        await sent[0].answer(SENT);
+        call.close();
+        contact.submit();
+        await sent[1].answer(answer);
+        call.open();
+        assert.deepEqual(messageOf(call), message);
+        assert.equal(held(call), true);
+    });
+}
+
+test('call request: what is not a state of the dialog counts as not given', (t) => {
+    const { call, window } = load(t);
+    call.open();
+    const { picks: [first] } = window.AnoraCallScheduler.state();
+    const offered = [...window.AnoraCallSlots.buildSlots().values()].flat().slice(0, 5);
+    const after = (state) => {
+        const page = reopened(t, state);
+        const now = page.window.AnoraCallScheduler.state();
+        return [Boolean(page.call.isOpen()), page.call.step(), now && now.picks];
+    };
+    assert.deepEqual(after({ opener: 0 }), [true, 1, null], 'no times');
+    for (const picks of ['text', 7, { length: 1 }, [String(first), null, { toString: 1, valueOf: 1 }]]) {
+        assert.deepEqual(after({ picks, step: 2, opener: 0 }), [true, 1, null]);
+    }
+    for (const step of ['x', '2', 0, 3, null]) assert.deepEqual(after({ picks: [first], step, opener: 0 }), [true, 1, [first]]);
+    assert.deepEqual(after({ picks: [first, first, ...offered], step: 2, opener: 0 }), [true, 2, offered.slice(0, 3)], 'each once, three at most');
+    // Closed: no step is shown yet.
+    for (const opener of ['0', 'length', 5, 0.5, null]) assert.deepEqual(after({ picks: [first], step: 1, opener }), [false, 1, [first]]);
+    assert.deepEqual(after('text'), [false, 1, null]);
 });
 
 // ---- The wait both forms share ------------------------------------------------

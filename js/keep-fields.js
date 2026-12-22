@@ -1,26 +1,36 @@
-// Keeps what a visitor typed when they switch the language (DE/EN). The switch is a
-// link to the other language's page, which loads afresh, so a half-filled form
-// would otherwise come up empty. Loaded on every page, after the page's own
-// scripts, so the forms they build are there.
+// Keeps what a visitor typed when they switch the language (DE/EN), and when they
+// reload the page because the human check asks for it (js/human-check.js). Both
+// load a page afresh, so a half-filled form would otherwise come up empty.
+// Loaded on every page, after the page's own scripts, so the forms they build
+// are there.
 //
-// A plain click on a language link (a[hreflang]) writes the filled fields of the
-// page into window.name, which a tab keeps across a navigation to the same site;
-// the next page reads it, empties it at once and fills its fields of the same
-// id. Nothing is written to a cookie or the browser's storage and nothing goes
-// to a server: window.name lives in the tab's memory only, and browsers clear it
-// on a navigation to another site. Fields are matched by id, or by name (plus
-// value for tick boxes) where they have none; both languages' pages share them,
-// and values of selects and boxes are language-neutral codes.
+// A plain click on a language link (a[hreflang]), or the check's reload link
+// through window.AnoraKeepFields.keep(), writes the filled fields and the scroll
+// position into window.name, which a tab keeps across a navigation to the same
+// site; the next page reads it, empties it at once and fills its fields of the
+// same id. With them go the times chosen in the call scheduler, its step and
+// whether it was open; js/call-scheduler.js drops the times no longer offered. A
+// reload by the browser's own button keeps nothing.
+//
+// Nothing is written to a cookie or the browser's storage and nothing goes to a
+// server: window.name lives in the tab's memory only, and browsers clear it on a
+// navigation to another site. Fields are matched by id, or by name (plus value
+// for tick boxes) where they have none; both languages' pages share them, and
+// values of selects and boxes are language-neutral codes.
 //
 // Not kept: fields with neither id nor name, passwords and files, the honeypot
-// (inside aria-hidden), and fields inside something hidden (a form already sent
-// shows its confirmation instead; its fields must not come back). A field the
-// page switched off is kept: what was typed into it comes back when it is
-// switched on again (the Enterprise account address under "no account yet").
+// (inside aria-hidden), and the fields of a form already sent, which its script
+// marks with data-sent. Fields that are just not shown are kept: the details in
+// the call scheduler while it is closed or on its first step. So is a field the
+// page switched off: what was typed into it comes back when it is switched on
+// again (the Enterprise account address under "no account yet").
+//
+// Another site can open a page of ours with any window.name, so what arrives is
+// checked: a value of the wrong type counts as not given.
 //
 // Under Node (_tests/keep-fields.test.js) it exports its functions instead of
-// wiring the page; they take the document to work on and tell fields apart
-// by tag name, so the test can hand them plain objects.
+// wiring the page; they take the document or window to work on and tell fields
+// apart by tag name, so the test can hand them plain objects.
 (function () {
     'use strict';
 
@@ -50,7 +60,7 @@
     function keepable(field) {
         return keyOf(field)
             && !SKIPPED_TYPES.has(field.type)
-            && !field.closest('[aria-hidden="true"], .hidden');
+            && !field.closest('[aria-hidden="true"], [data-sent]');
     }
 
     // Whether the visitor changed the field from how the page loaded it.
@@ -90,8 +100,10 @@
         Object.keys(fields).forEach((key) => {
             const field = findField(doc, key);
             if (!field) return;
-            if (isBox(field)) field.checked = Boolean(fields[key]);
-            else field.value = String(fields[key]);
+            const value = fields[key];
+            if (typeof value !== (isBox(field) ? 'boolean' : 'string')) return;
+            if (isBox(field)) field.checked = value;
+            else field.value = value;
             // The page's scripts react as if the visitor had typed or ticked it
             // (e.g. "no account yet" switches the account field off).
             field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -99,25 +111,38 @@
         });
     }
 
-    if (typeof module === 'object' && module.exports) {
-        module.exports = { keyOf, keepable, changed, startIndex, collect, restore };
-        return;
+    // Leaving: what the page at the path `to` should get. Nothing when the
+    // visitor has entered nothing.
+    function keep(win, to) {
+        const fields = collect(win.document);
+        const call = win.AnoraCallScheduler ? win.AnoraCallScheduler.state() : null;
+        if (!Object.keys(fields).length && !call) return;
+        win.name = PREFIX + JSON.stringify({ to, scroll: win.scrollY, fields, call });
     }
 
     // Arriving: take what the previous page left, if it was meant for this page.
-    if (window.name.startsWith(PREFIX)) {
+    function take(win) {
+        if (!win.name.startsWith(PREFIX)) return;
         let kept = null;
         try {
-            kept = JSON.parse(window.name.slice(PREFIX.length));
+            kept = JSON.parse(win.name.slice(PREFIX.length));
         } catch (error) {
             kept = null;
         }
-        window.name = '';
-        if (kept && kept.to === location.pathname && kept.fields) {
-            restore(document, kept.fields);
-            if (kept.scroll > 0) requestAnimationFrame(() => window.scrollTo(0, kept.scroll));
-        }
+        win.name = '';
+        if (!kept || kept.to !== win.location.pathname || !kept.fields) return;
+        restore(win.document, kept.fields);
+        if (kept.call && win.AnoraCallScheduler) win.AnoraCallScheduler.restore(kept.call);
+        if (typeof kept.scroll === 'number' && kept.scroll > 0) win.requestAnimationFrame(() => win.scrollTo(0, kept.scroll));
     }
+
+    if (typeof module === 'object' && module.exports) {
+        module.exports = { keyOf, keepable, changed, startIndex, collect, restore, keep, take };
+        return;
+    }
+
+    take(window);
+    window.AnoraKeepFields = { keep: (to) => keep(window, to) };
 
     // Leaving through the language switch. Only a plain click: a link opened in a
     // new tab or window does not take this tab's name along.
@@ -126,8 +151,6 @@
         if (!link || event.defaultPrevented || event.button !== 0) return;
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         if (link.origin !== location.origin) return;
-        const fields = collect(document);
-        if (!Object.keys(fields).length) return;
-        window.name = PREFIX + JSON.stringify({ to: link.pathname, scroll: window.scrollY, fields });
+        keep(window, link.pathname);
     });
 })();

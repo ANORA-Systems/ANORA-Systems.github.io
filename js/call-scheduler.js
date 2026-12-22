@@ -631,6 +631,7 @@
     function reset() {
         picks = [];
         el.form.reset();
+        delete el.form.dataset.sent;
         check.renew();
         // A running wait keeps its message, so the held button is explained.
         if (waiting()) showWait(waitReason());
@@ -714,11 +715,13 @@
     }
 
     // The check goes with the form, so that no new one starts behind the
-    // confirmation; reset() brings a fresh one for the next request.
+    // confirmation; reset() brings a fresh one for the next request. data-sent
+    // tells js/keep-fields.js to leave the fields behind, until reset() too.
     function finish(byMail, data) {
         request += 1;
         setSending(false);
         check.remove();
+        el.form.dataset.sent = '';
         el.doneTitle.textContent = byMail ? t.mailTitle : t.doneTitle;
         el.doneText.textContent = byMail ? t.mailText : t.doneText(data.email);
         el.doneNote.textContent = byMail ? t.mailNote : '';
@@ -915,4 +918,23 @@
         document.body.style.paddingRight = '';
         if (opener) opener.focus();
     });
+
+    // For js/keep-fields.js, which carries the dialog across a reload and the
+    // language switch: the chosen times, the step and, while the dialog is open,
+    // the button that opened it. Null with no times, or once the request is sent.
+    // What restore() gets may come from another site (see js/keep-fields.js), so
+    // anything that is not such a state counts as not given. refreshSlots() drops
+    // the times that are over or no longer offered; open() shows the first step
+    // when none is left.
+    window.AnoraCallScheduler = {
+        state: () => (step === 3 || !picks.length ? null : { picks, step, opener: dialog.open ? Array.from(triggers).indexOf(opener) : -1 }),
+        restore(state) {
+            picks = Array.isArray(state.picks) ? Array.from(new Set(state.picks)).filter(Number.isInteger) : [];
+            refreshSlots();
+            picks = picks.slice(0, MAX_PICKS);
+            step = state.step === 2 ? 2 : 1;
+            const trigger = Number.isInteger(state.opener) && triggers[state.opener];
+            if (trigger) open(trigger);
+        },
+    };
 })();

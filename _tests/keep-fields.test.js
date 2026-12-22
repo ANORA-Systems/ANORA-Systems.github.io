@@ -1,6 +1,7 @@
 // Tests for js/keep-fields.js, which carries what a visitor typed across the
-// language switch. A bug here either loses a half-filled form or fills the
-// other page (and jumps to the old scroll position) when nothing was typed.
+// language switch and the reload the human check asks for. A bug here either
+// loses a half-filled form or fills the other page (and jumps to the old scroll
+// position) when nothing was typed.
 // The fields are plain objects with the few properties the script reads.
 //
 // Run from the repo root (Node 20+, no dependencies): node --test
@@ -10,12 +11,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const keep = require('../js/keep-fields.js');
 
-// A field: text input by default. hidden puts it inside something hidden.
-function field({ tagName = 'INPUT', type = 'text', id = '', name = '', value = '', defaultValue = '', checked = false, defaultChecked = false, disabled = false, hidden = false } = {}) {
+// A field: text input by default. inside: the selector of something around it.
+function field({ tagName = 'INPUT', type = 'text', id = '', name = '', value = '', defaultValue = '', checked = false, defaultChecked = false, disabled = false, inside = '' } = {}) {
     const events = [];
     return {
         tagName, type, id, name, value, defaultValue, checked, defaultChecked, disabled, events,
-        closest: () => (hidden ? {} : null),
+        closest: (selectors) => (selectors.split(', ').includes(inside) ? {} : null),
         dispatchEvent: (event) => { events.push(event.type); },
     };
 }
@@ -79,7 +80,7 @@ test('changed: text and boxes compare with how the page loaded them', () => {
     assert.equal(keep.changed(box({ name: 'use', checked: true })), true);
 });
 
-test('collect: only changed fields the visitor can see, by id or by name', () => {
+test('collect: only changed fields, by id or by name, and none of a sent form', () => {
     const fields = [
         field({ id: 'ef-name', value: 'Jane' }),
         field({ id: 'ef-company' }),
@@ -87,13 +88,17 @@ test('collect: only changed fields the visitor can see, by id or by name', () =>
         select(pleaseChoose(), { id: 'ef-cadence', at: 2 }),
         box({ name: 'use', value: 'api', checked: true }),
         field({ id: 'pw', type: 'password', value: 'secret' }),
-        field({ id: 'hp', value: 'bot', hidden: true }),
+        field({ id: 'hp', value: 'bot', inside: '[aria-hidden="true"]' }),
+        field({ id: 'cf-name', value: 'Sent', inside: '[data-sent]' }),
+        // In a step of the call dialog that is not shown.
+        field({ id: 'cs-message', value: 'Call me', inside: '.hidden' }),
         field({ value: 'no key' }),
         // Switched off by "no account yet", with what was typed before.
         field({ id: 'ef-account', type: 'email', value: 'jane@example.com', disabled: true }),
     ];
     assert.deepEqual(keep.collect(page(fields)), {
         '#ef-name': 'Jane',
+        '#cs-message': 'Call me',
         '#ef-cadence': '500-2000',
         'use=api': true,
         '#ef-account': 'jane@example.com',
@@ -118,4 +123,70 @@ test('restore: fills fields by key, a switched-off one too, and lets the page re
     assert.equal(use.checked, true);
     assert.equal(account.value, 'jane@example.com');
     for (const node of [name, volume, use, account]) assert.deepEqual(node.events, ['input', 'change']);
+});
+
+// ---- From one page to the next ------------------------------------------------
+
+// A window on `pathname` with these fields. `call` is what the call scheduler
+// has to keep; what it gets back lands in `restored`.
+function openWindow({ name = '', pathname = '/contact', fields = [], call } = {}) {
+    const win = {
+        name, scrollY: 640, scrolled: null, restored: [], document: page(fields), location: { pathname },
+        requestAnimationFrame: (run) => run(),
+        scrollTo(x, y) { win.scrolled = y; },
+    };
+    if (call !== undefined) win.AnoraCallScheduler = { state: () => call, restore: (state) => win.restored.push(state) };
+    return win;
+}
+
+test('keep and take: the next page gets the fields and the scroll position, once', () => {
+    const left = openWindow({ fields: [field({ id: 'cf-name', value: 'Jane' })] });
+    keep.keep(left, '/contact');
+    const name = field({ id: 'cf-name' });
+    const next = openWindow({ name: left.name, fields: [name] });
+    keep.take(next);
+    assert.deepEqual([name.value, next.scrolled, next.name], ['Jane', 640, '']);
+});
+
+test('keep and take: the call scheduler gets its state back, also without a typed field', () => {
+    const call = { picks: [1, 2], step: 2, opener: 0 };
+    const left = openWindow({ call });
+    keep.keep(left, '/contact');
+    const next = openWindow({ name: left.name, call: null });
+    keep.take(next);
+    assert.deepEqual(next.restored, [call]);
+});
+
+test('keep: nothing typed and no times chosen leaves nothing behind', () => {
+    const left = openWindow({ fields: [field({ id: 'cf-name' })], call: null });
+    keep.keep(left, '/contact');
+    assert.equal(left.name, '');
+});
+
+test('take: another page, and a name that is not ours, fill nothing', () => {
+    const left = openWindow({ fields: [field({ id: 'cf-name', value: 'Jane' })], call: { picks: [1], step: 1, opener: -1 } });
+    keep.keep(left, '/contact');
+    const name = field({ id: 'cf-name' });
+    const other = openWindow({ name: left.name, pathname: '/preise', fields: [name], call: null });
+    keep.take(other);
+    assert.deepEqual([name.value, other.restored, other.scrolled, other.name], ['', [], null, '']);
+    const foreign = openWindow({ name: 'popup', fields: [name] });
+    keep.take(foreign);
+    assert.deepEqual([name.value, foreign.name], ['', 'popup']);
+});
+
+// Another site can open ours with any window.name. JSON can hold objects that
+// throw when they are turned into a text or a number.
+test('take: values of a wrong type are left out and stop nothing', () => {
+    const odd = { toString: 1, valueOf: 1 };
+    const arrive = (kept) => {
+        const fields = [field({ id: 'cf-name' }), field({ id: 'cf-email' })];
+        const win = openWindow({ name: `anora-keep-fields:${JSON.stringify({ to: '/contact', ...kept })}`, fields, call: null });
+        keep.take(win);
+        return [fields.map((f) => f.value), win.restored.length, win.scrolled];
+    };
+    assert.deepEqual(arrive({ fields: { '#cf-name': odd, '#cf-email': 'jane@example.com' }, call: { step: 1 }, scroll: odd }), [['', 'jane@example.com'], 1, null]);
+    for (const fields of ['text', 7, true, ['x']]) {
+        assert.deepEqual(arrive({ fields, call: { step: 1 }, scroll: '640' }), [['', ''], 1, null]);
+    }
 });
