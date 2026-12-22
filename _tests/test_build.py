@@ -281,6 +281,15 @@ class PagesTest(unittest.TestCase):
                 for form in ("contact-form.js", "call-scheduler.js"):
                     self.assertLess(scripts.index("human-check.js"), scripts.index(form))
 
+    def test_privacy_pages_name_the_human_check_of_the_forms(self) -> None:
+        # B.2 to B.4 describe what the forms do; each has to point at the check in A.13.
+        for page in ("datenschutz.html", "en/privacy.html"):
+            html = (SITE / page).read_text(encoding="utf-8")
+            for section, following in (("B.2", "B.3"), ("B.3", "B.4"), ("B.4", "C.1")):
+                with self.subTest(page=page, section=section):
+                    text = html.split(f">{section} ", 1)[1].split(f">{following} ", 1)[0]
+                    self.assertIn("(A.13)", text)
+
     def test_structured_data_is_valid_json(self) -> None:
         for page in SITE.rglob("*.html"):
             for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.read_text(encoding="utf-8"), re.S):
