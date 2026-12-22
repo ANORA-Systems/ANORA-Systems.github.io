@@ -235,6 +235,21 @@ class SelfHostedAssetsTest(unittest.TestCase):
                 for part in texts:
                     self.assertIn(part, text)
 
+    def test_the_cap_loader_replaces_the_widgets_jsdelivr_addresses(self) -> None:
+        # The widget reads these settings from window; without them it loads the files from jsDelivr
+        # and names our origin in its link to trycap.dev.
+        code = (SITE / "js" / "human-check.js").read_text(encoding="utf-8")
+        request = "script.src = capFile('cap.min.js')"
+        self.assertEqual(code.count(request), 1)
+        before = code[:code.index(request)]
+        for name in ("CAP_CUSTOM_WASM_URL", "CAP_CUSTOM_HASHWX_URL", "CAP_PAKO_URL"):
+            with self.subTest(name):
+                files = re.findall(rf"window\.{name} = capFile\('([^']+)'\);", before)
+                self.assertEqual(len(files), 1, f"js/human-check.js must set {name} before it requests the widget")
+                self.assertTrue((SITE / "assets" / "cap" / files[0]).is_file(), f"assets/cap/{files[0]} is missing")
+        self.assertIn("window.CAP_DISABLE_WIDGET_REF = true;", before)
+        self.assertRegex(before, r"window\.CAP_CUSTOM_FETCH = fetchWithin\(")
+
     def test_every_page_links_the_fonts_and_the_compiled_css(self) -> None:
         # The Tailwind config sets Inter; without fonts.css a page falls back to Arial, and
         # without site.css it has no styles at all.

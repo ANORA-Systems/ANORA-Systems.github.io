@@ -53,3 +53,123 @@
     .data-table thead .ss { @apply text-anoraTealHover; }
     .data-table .sm { @apply mt-0.5 block text-[13px] font-normal leading-normal text-gray-600; }
 }
+
+/* The human check of the contact forms (js/human-check.js): Cap's widget as wide as the form and
+   styled like its inputs, and the line under it. The look is the one of the dashboard's sign-up form
+   (its HumanCheckField.svelte at c27db64c2). The widget draws itself in a shadow root and takes its
+   look from the --cap-* properties; --_t-ok and --_t-err are its private colours for the tick and
+   the cross, which have no public property. Checked against widget 0.1.67. */
+@layer components {
+    /* A container, as the narrow looks below go by the width of the box, not of the window. */
+    .human-check { container-type: inline-size; @apply relative; }
+    .human-check-box {
+        --cap-widget-width: 100%;
+        --cap-widget-height: 56px;
+        --cap-widget-padding: 14px;
+        --cap-gap: 12px;
+        --cap-background: #fff;
+        --cap-color: theme('colors.slate.800');
+        --cap-border-color: theme('colors.gray.300');
+        --cap-border-radius: theme('borderRadius.md');
+        --cap-font: theme('fontFamily.sans');
+        --cap-font-size: 14px;
+        --cap-font-weight: 500;
+        --cap-checkbox-size: 22px;
+        --cap-checkbox-border-radius: 4px;
+        --cap-spinner-color: theme('colors.anoraTeal');
+        --cap-focus-ring: theme('colors.anoraTeal');
+        --cap-troubleshoot-color: theme('colors.anoraTealHover'); /* small text: the darker teal */
+        min-height: var(--cap-widget-height);
+    }
+    .human-check[data-invalid] .human-check-box { --cap-border-color: theme('colors.red.600'); }
+
+    /* Flex, not block: the widget's box is an inline block, which would add a gap below it. */
+    .human-check cap-widget {
+        display: flex;
+        --_t-ok: theme('colors.anoraTeal');
+        --_t-err: theme('colors.red.600');
+    }
+
+    /* The still copy until the widget is there: its unticked box, measured from its cap.css. */
+    .human-check-still {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: var(--cap-gap);
+        min-height: var(--cap-widget-height); /* the longer text of a blocked file may take more */
+        padding: 6px 14px;
+        border: 1px solid var(--cap-border-color);
+        border-radius: var(--cap-border-radius);
+        background-color: var(--cap-background);
+        color: var(--cap-color);
+        font-size: var(--cap-font-size);
+        font-weight: var(--cap-font-weight);
+        user-select: none;
+        cursor: pointer; /* a click counts as the tick */
+    }
+    .human-check-still-blocked { cursor: default; }
+    /* The widget's own look while it checks: a grey ring with a turning teal arc. */
+    .human-check-still-checking { cursor: progress; }
+    .human-check-still-checking .human-check-still-tick {
+        border: 2px solid theme('colors.gray.200');
+        border-top-color: var(--cap-spinner-color);
+        border-radius: 50%;
+        @apply motion-safe:animate-spin;
+    }
+    .human-check-still-tick {
+        flex-shrink: 0;
+        width: var(--cap-checkbox-size);
+        height: var(--cap-checkbox-size);
+        border: 1.5px solid #a1a1a8; /* the widget's own fallback for browsers without color-mix */
+        border-color: color-mix(in oklab, var(--cap-color) 40%, var(--cap-background));
+        border-radius: var(--cap-checkbox-border-radius);
+    }
+    .human-check-still-label { margin-right: 24px; } /* the room of "Cap" */
+    .human-check-still-credit {
+        position: absolute;
+        right: 10px;
+        bottom: 9.5px;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1;
+        text-decoration: underline;
+        text-decoration-thickness: 0.08em;
+        text-underline-offset: 0.18em;
+        opacity: 0.8;
+    }
+
+    /* Narrow boxes: less room around the text and a higher box, so that a second line of the widget
+       ends above "Cap". The widget keeps 20px free for it on the right of its two-line texts, which
+       are then not needed. The still copy's padding has the same difference of top and bottom, so its
+       text stays at the widget's height. A page box is 262px wide in a 360px window. */
+    @container (max-width: 261px) {
+        .human-check-box {
+            --cap-widget-height: 64px;
+            --cap-widget-padding: 2px 10px 12px;
+            --cap-gap: 8px;
+            --cap-checkbox-size: 20px;
+        }
+        .human-check-box cap-widget::part(label) { margin-inline-end: 0; }
+        .human-check-still { padding: 4px 10px 14px; }
+    }
+    /* Windows below 320px. The widget sets some texts at 14px whatever we say, so its text area,
+       2.7 lines high, needs the room of three. */
+    @container (max-width: 215px) {
+        .human-check-box {
+            --cap-widget-padding: 2px 8px 12px;
+            --cap-gap: 6px;
+            --cap-font-size: 12px;
+            --cap-checkbox-size: 18px;
+        }
+        .human-check-box cap-widget::part(label) { height: 56px; }
+        .human-check-still { padding-inline: 8px; }
+    }
+    /* What the page keeps free until the script has run: the height of the narrow box. */
+    @media (max-width: 359px) {
+        [data-contact-form] [data-human-check] { min-height: 64px; }
+    }
+
+    .human-check-line { @apply mt-2 text-sm text-gray-600; }
+    .human-check-alert { @apply text-red-700; }
+    .human-check-link { @apply font-semibold underline; }
+}

@@ -12,13 +12,22 @@ temporary folders are deleted when the server stops.
 Run from anywhere (Python 3.9+, standard library only), then open http://localhost:8000:
 
     python _tools/serve.py          # or: python _tools/serve.py 8080
+
+The forms' human check accepts only anora-systems.com, so it cannot be solved here. With a local
+Cap server whose site key allows this address, give its endpoint (<Cap server>/<site key>/); only
+the served copy of js/human-check.js gets it, never the file in the repo:
+
+    python _tools/serve.py --cap http://127.0.0.1:3999/<site key>/
 """
 
 from __future__ import annotations
 
+import argparse
 import atexit
 import importlib
+import json
 import os
+import re
 import shutil
 import signal
 import sys
@@ -36,6 +45,7 @@ BUILDS = Path(tempfile.mkdtemp(prefix="anora-serve-"))
 atexit.register(shutil.rmtree, BUILDS, ignore_errors=True)
 SITE: Path | None = None  # the build being served; None until the first build succeeds
 PREVIOUS: Path | None = None  # kept until the next switch, so requests still reading it finish
+CAP: str | None = None  # --cap: the Cap endpoint for the served copy of js/human-check.js
 WATCHED = ["*.html", "en/*.html", "_build/**/*", "js/**/*", "assets/**/*", "media/**/*", "downloads/**/*", "demo/**/*", "opensource/*.json"]
 
 
@@ -67,6 +77,16 @@ def snapshot() -> dict[Path, float]:
     return files
 
 
+def use_cap(site: Path, url: str) -> None:
+    """Points the human check of the built site at another Cap server."""
+    script = site / "js" / "human-check.js"
+    code = script.read_text(encoding="utf-8") if script.is_file() else ""
+    code, found = re.subn(r"const ENDPOINT = '[^']*';", lambda _: f"const ENDPOINT = {json.dumps(url)};", code)
+    if found != 1:
+        raise RuntimeError(f"--cap: js/human-check.js has {found} lines \"const ENDPOINT = '...';\" to replace, not one")
+    script.write_text(code, encoding="utf-8")
+
+
 def rebuild() -> None:
     global build, SITE, PREVIOUS
     started = time.monotonic()
@@ -76,6 +96,8 @@ def rebuild() -> None:
         importlib.reload(sys.modules["pages"])
         build = importlib.reload(build)
         build.build(site)
+        if CAP:
+            use_cap(site, CAP)
     except Exception as error:  # a broken edit must not stop the server
         shutil.rmtree(site, ignore_errors=True)
         print(f"Build failed: {error}")
@@ -96,8 +118,23 @@ def watch() -> None:
             rebuild()
 
 
+def http_url(value: str) -> str:
+    if not re.match(r"https?://[^/\s]+/", value):
+        raise argparse.ArgumentTypeError(f"{value!r} is no address like http://127.0.0.1:3999/<site key>/")
+    return value
+
+
+def arguments(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build the site and serve it locally, rebuilding on every change.")
+    parser.add_argument("port", nargs="?", type=int, default=8000)
+    parser.add_argument("--cap", type=http_url, metavar="URL", help="the endpoint of a local Cap server for the forms' human check")
+    return parser.parse_args(argv)
+
+
 def main() -> None:
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    global CAP
+    options = arguments(sys.argv[1:])
+    port, CAP = options.port, options.cap
     # Exit cleanly on kill or a closed terminal too, so atexit deletes the build folders.
     # SIGHUP exists only on Unix; a closed console window on Windows sends SIGBREAK.
     for name in ("SIGTERM", "SIGHUP", "SIGBREAK"):
