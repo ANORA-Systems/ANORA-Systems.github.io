@@ -23,8 +23,9 @@
 // or went wrong with the check. The error above is for everything else.
 //
 // If one of the two scripts did not load (a blocker), nothing can be sent: the
-// form then shows the error with its email link. Left to the browser, the
-// submit would put everything typed into the page's address.
+// form then shows the error with its email link. If this file did not load, the
+// form does nothing: its method="dialog" keeps the browser from putting
+// everything typed into the page's address.
 (function () {
     'use strict';
 
