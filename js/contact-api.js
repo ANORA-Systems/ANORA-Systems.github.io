@@ -1,8 +1,9 @@
 // Sending to the SpecScout backend's contact endpoint, shared by the written
 // contact form (js/contact-form.js) and the call scheduler
 // (js/call-scheduler.js). It reads no page on its own: the few browser helpers
-// (holdButton, announce, keepMailtoCurrent) work only on the elements they are given, so
-// _tests/contact-api.test.js can run all of it under Node without a browser.
+// (holdButton, keepFocus, announce, keepMailtoCurrent) work only on the
+// elements they are given, so _tests/contact-api.test.js can run all of it
+// under Node without a browser.
 // The contact pages load this file first; it puts its functions on
 // window.AnoraContactApi (module.exports under Node).
 //
@@ -266,6 +267,20 @@
         return { stop, refresh() { if (waiting()) render(waitLeft); } };
     }
 
+    // For the focus of a send button that is disabled while sending, which takes
+    // the focus from it. Call it before that; the function it returns runs
+    // place() after the answer, but only if the button had the focus and the
+    // visitor has not gone elsewhere since.
+    function keepFocus(button) {
+        const page = button.ownerDocument;
+        const had = page.activeElement === button;
+        return (place) => {
+            const now = page.activeElement;
+            // Still the button when the answer came before the browser took it away.
+            if (had && (!now || now === page.body || now === button)) place();
+        };
+    }
+
     // "1 character", "12 characters" or "12 Zeichen": how far a message is over
     // the limit, for the 'tooLong' texts of both forms. lang: 'de' or 'en'.
     function characters(n, lang) {
@@ -293,7 +308,7 @@
         setTimeout(() => { node.textContent = text; }, 50);
     }
 
-    const api = { ENDPOINT, SUBJECT_MAX_LENGTH, MESSAGE_MAX_LENGTH, retryAfterSeconds, clock, characters, send, countdown, waiting, waitReason, startWait, onWait, holdButton, announce, keepMailtoCurrent };
+    const api = { ENDPOINT, SUBJECT_MAX_LENGTH, MESSAGE_MAX_LENGTH, retryAfterSeconds, clock, characters, send, countdown, waiting, waitReason, startWait, onWait, holdButton, keepFocus, announce, keepMailtoCurrent };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.AnoraContactApi = api;
 })(typeof window !== 'undefined' ? window : globalThis);

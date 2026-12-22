@@ -120,6 +120,16 @@
             : 'unavailable';
     }
 
+    // The line for show() after an answer of send() in js/contact-api.js, or null
+    // when the answer is not about the check. counting: the button counts down to
+    // the next try, which the line then explains.
+    function answerLine(status, counting) {
+        if (status === 'checkFailed') return 'failed';
+        if (status === 'checkBusy') return counting ? 'busy' : 'unavailable';
+        if (status === 'checkUnavailable') return counting ? 'unavailableWait' : 'unavailable';
+        return null;
+    }
+
     // A fetch for the widget's requests to Cap that gives up after `ms`: the
     // widget sets no limit of its own, so a server that never answers would keep
     // its box checking for minutes. AbortSignal.any is missing in older Safari
@@ -573,6 +583,7 @@
             },
             show(key) { say({ key, ends: ANSWER_ENDS[key] }); },
             clear() { say(null); },
+            focus: focusBox,
             reset() { if (widget) widget.reset(); },
             remove() {
                 removed = true;
@@ -592,15 +603,20 @@
     //   refuse()   true when the form may not send; says why and focuses the box
     //   show(key)  the line for an answer to the sent form: 'failed', 'busy',
     //              'unavailable' or 'unavailableWait' (the last two: without and
-    //              with a countdown on the button)
+    //              with a countdown on the button), as answerLine() picks it.
+    //              False without a box to show it: the form has to say it itself
     //   clear()    takes that line away
+    //   focus()    puts the focus on the box. False without one, or before it can
+    //              be ticked
     //   reset()    unticks the box: a token works once
     //   remove()   takes the box away, without a new check
     //   renew()    a fresh box, which waits for the form to be used again
     function mount(host, { form, lang, onMailLink }) {
         if (!ENDPOINT) {
+            // The page reserves the box's height, which would stay as a gap.
+            host.classList.add('hidden');
             const nothing = () => {};
-            return { token: () => null, refuse: () => false, show: nothing, clear: nothing, reset: nothing, remove: nothing, renew: nothing };
+            return { token: () => null, refuse: () => false, show: () => false, clear: nothing, focus: () => false, reset: nothing, remove: nothing, renew: nothing };
         }
         let box = null;
         function remove() {
@@ -619,15 +635,19 @@
                 if (!box) renew();
                 return box.refuse();
             },
-            show(key) { if (box) box.show(key); },
+            show(key) {
+                if (box) box.show(key);
+                return Boolean(box);
+            },
             clear() { if (box) box.clear(); },
+            focus: () => Boolean(box) && box.focus(),
             reset() { if (box) box.reset(); },
             remove,
             renew,
         };
     }
 
-    const api = { ENDPOINT, createState, refusal, fetchWithin, texts, mount };
+    const api = { ENDPOINT, createState, refusal, answerLine, fetchWithin, texts, mount };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.AnoraHumanCheck = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -159,6 +159,24 @@ test('refusal: an unknown status does not let the form send', () => {
     }
 });
 
+test('answerLine: the line for each answer about the check, with and without a countdown', () => {
+    const cases = [
+        ['checkFailed', 'failed', 'failed'],
+        ['checkBusy', 'unavailable', 'busy'],
+        ['checkUnavailable', 'unavailable', 'unavailableWait'],
+    ];
+    for (const [status, line, waitLine] of cases) {
+        assert.deepEqual([check.answerLine(status, false), check.answerLine(status, true)], [line, waitLine], status);
+        for (const key of [line, waitLine]) assert.equal(typeof check.texts.de[key], 'string', key);
+    }
+});
+
+test('answerLine: an answer that is not about the check has no line', () => {
+    for (const status of ['sent', 'busy', 'tooLong', 'failed', 'toString', undefined]) {
+        for (const counting of [false, true]) assert.equal(check.answerLine(status, counting), null, String(status));
+    }
+});
+
 // A fetch stand-in for a server that takes the request and never answers: it
 // only ends when its signal aborts, with the signal's reason, as fetch does.
 function silentFetch() {
@@ -883,7 +901,7 @@ test('box: reset and error stay inside the box', async () => {
 test('show: an answer\'s line, red only when the visitor has to act', async () => {
     const { box, alert, red } = await openForm();
     for (const [key, isRed] of [['failed', true], ['busy', false], ['unavailable', false], ['unavailableWait', false]]) {
-        box.show(key);
+        assert.equal(box.show(key), true);
         assert.deepEqual([alert(), red()], [withMail(DE[key]), isRed], key);
     }
     box.clear();
@@ -974,13 +992,25 @@ test('lines: the blocked line\'s link loads the page again', async () => {
     assert.deepEqual([click.defaultPrevented, page.location.reloads], [true, 1]);
 });
 
+test('focus: goes to the box, and says when there is none', async () => {
+    const page = openPage();
+    const { box, use, widget } = page.form();
+    assert.equal(box.focus(), false, 'the still copy cannot take it');
+    use();
+    await page.load();
+    assert.deepEqual([box.focus(), widget().button.focused], [true, 1]);
+    box.remove();
+    assert.equal(box.focus(), false);
+});
+
 test('remove: takes the box away without a new check', async () => {
     const { page, box, host, widget, use } = await openForm();
     const gone = widget();
     gone.solve('tok');
     box.remove();
     assert.deepEqual([host.children.length, box.token()], [0, null]);
-    use(); box.reset(); box.clear(); box.show('failed');
+    use(); box.reset(); box.clear();
+    assert.equal(box.show('failed'), false);
     await settle();
     assert.deepEqual([host.children.length, gone.resets, page.head.children.length], [0, 1, 1]);
 });
@@ -1026,6 +1056,9 @@ test('renew: a fresh box that waits for the form to be used again', async () => 
 test('box: without an endpoint there is no box, and the forms send as before', () => {
     const page = openPage(SOURCE.replace(check.ENDPOINT, ''));
     const { box, host, use } = page.form();
-    use(); box.show('failed'); box.renew();
+    use(); box.renew();
+    assert.equal(box.show('failed'), false, 'the form has to say it itself');
+    assert.equal(box.focus(), false);
+    assert.equal(host.classList.contains('hidden'), true, 'no gap where the box would be');
     assert.deepEqual([box.refuse(), box.token(), host.children.length, page.head.children.length], [false, null, 0, 0]);
 });

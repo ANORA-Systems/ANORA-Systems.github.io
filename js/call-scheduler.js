@@ -22,8 +22,15 @@
 // the email fallback's subject ("Enterprise call request (20 minutes)").
 // On any failure the dialog offers to send the request by email instead, in
 // the visitor's words and page language (mailLines()). When the hourly limit
-// is used up and the backend says how long to wait, the send button stays off
-// and counts down (m:ss) until the visitor may send again.
+// is used up, or the human check is busy or unavailable, and the backend says
+// how long to wait, the send button stays off and counts down (m:ss) until the
+// visitor may send again.
+//
+// As in js/contact-form.js, nothing is sent before the visitor has solved the
+// human check (js/human-check.js, which the page loads before this file). Its
+// box says in a line of its own what is missing or went wrong with the check.
+// If one of the two scripts did not load (a blocker), the dialog works as usual
+// up to sending, which then shows the error with its email link.
 (function () {
     'use strict';
 
@@ -31,8 +38,24 @@
     const MAX_PICKS = 3;
     // Office hours and slot times (js/call-slots.js). The texts below say
     // "20 minutes" and "9 to 17", so change them together with OFFICE.
-    if (!window.AnoraCallSlots || !window.AnoraContactApi) return;
-    const { send, characters, waiting, startWait, onWait, holdButton, announce: announceTo, keepMailtoCurrent } = window.AnoraContactApi;
+    if (!window.AnoraCallSlots) return;
+    const canSend = Boolean(window.AnoraContactApi && window.AnoraHumanCheck);
+    // Stand-ins as in js/contact-form.js, for when one of them did not load.
+    const { answerLine, mount } = canSend ? window.AnoraHumanCheck : {
+        mount(host) {
+            host.classList.add('hidden');
+            return { clear() {}, remove() {}, renew() {} };
+        },
+    };
+    const { send, characters, waiting, waitReason, startWait, onWait, holdButton, keepFocus, announce: announceTo, keepMailtoCurrent } = window.AnoraContactApi || {
+        waiting: () => false,
+        onWait: () => () => {},
+        holdButton: () => ({ stop() {}, refresh() {} }),
+        announce(node, text) { node.textContent = text; },
+        keepMailtoCurrent(link, build) {
+            ['pointerdown', 'click'].forEach((type) => link.addEventListener(type, () => { link.href = build(); }));
+        },
+    };
     const { OFFICE, dayKey, keyDate, officeClock, officeOffset, buildSlots } = window.AnoraCallSlots;
 
     const TEXT = {
@@ -165,7 +188,8 @@
     // " (Enterprise)" after "call request" in the team's subject and first line.
     const topicNote = () => (topic ? ` (${topic})` : '');
 
-    const t = TEXT[document.documentElement.lang.toLowerCase().startsWith('de') ? 'de' : 'en'];
+    const lang = document.documentElement.lang.toLowerCase().startsWith('de') ? 'de' : 'en';
+    const t = TEXT[lang];
     const format = (options) => new Intl.DateTimeFormat(t.locale, options);
     const fmtTime = format({ hour: '2-digit', minute: '2-digit' });
     const fmtDay = format({ weekday: 'long', day: 'numeric', month: 'long' });
@@ -304,6 +328,7 @@
                         <input id="cs-website" name="website" type="text" tabindex="-1" autocomplete="off">
                     </div>
                     <p class="text-xs text-gray-500 leading-relaxed">${t.privacy}</p>
+                    <div data-human-check class="min-h-14"></div>
                     <div class="hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert" data-error>
                         <p class="flex gap-2"><i class="fa-solid fa-circle-exclamation mt-0.5" aria-hidden="true"></i><span data-error-text>${t.error}</span></p>
                         <a href="mailto:${EMAIL}" data-action="mail" class="inline-block mt-2 ml-6 font-semibold text-red-700 underline hover:text-red-900">${t.errorMail}</a>
@@ -382,6 +407,10 @@
     let viewMonth = 0;
     let step = 1;
     let sending = false;
+    // Raised when a request is finished, so that submit() can tell that its
+    // answer comes too late: the email link works while a request is open.
+    // reset() only ever follows finish(), so it need not raise it again.
+    let request = 0;
     let opener = null;
 
     function refreshSlots() {
@@ -602,8 +631,10 @@
     function reset() {
         picks = [];
         el.form.reset();
+        check.renew();
         // A running wait keeps its message, so the held button is explained.
-        el.error.classList.toggle('hidden', !waiting());
+        if (waiting()) showWait(waitReason());
+        else el.error.classList.add('hidden');
         step = 1;
     }
 
@@ -657,7 +688,37 @@
         return `mailto:${EMAIL}?subject=${encodeURIComponent(t.mailSubject(topic))}&body=${encodeURIComponent(mailLines(data).join('\r\n'))}`;
     }
 
+    function showError(text) {
+        el.errorText.textContent = text;
+        el.error.classList.remove('hidden');
+    }
+
+    // Hidden, a focused email link would take the focus with it.
+    function hideError() {
+        const focused = el.error.contains(document.activeElement);
+        el.error.classList.add('hidden');
+        if (focused) el.submit.focus();
+    }
+
+    // What explains the countdown on the button: the error box for the hourly
+    // limit, the check's own line for a wait the check asked for. Without a box
+    // for that line, the error box too.
+    function showWait(reason) {
+        const line = answerLine(reason, true);
+        if (line && check.show(line)) {
+            hideError();
+            return;
+        }
+        check.clear();
+        showError(t.wait);
+    }
+
+    // The check goes with the form, so that no new one starts behind the
+    // confirmation; reset() brings a fresh one for the next request.
     function finish(byMail, data) {
+        request += 1;
+        setSending(false);
+        check.remove();
         el.doneTitle.textContent = byMail ? t.mailTitle : t.doneTitle;
         el.doneText.textContent = byMail ? t.mailText : t.doneText(data.email);
         el.doneNote.textContent = byMail ? t.mailNote : '';
@@ -677,18 +738,28 @@
         return sending ? `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>${t.sending}` : t.submit;
     }
 
-    // During the wait after a 429 (from this dialog or the contact form) the
-    // button counts down and the wait message shows; at zero both go. Runs
-    // on while the dialog is closed, because the limit does too.
+    // An email link always carries the request as it reads now, times and
+    // details changed after the error included. The dialog's click handler
+    // shows the matching confirmation for data-action="mail".
+    function wireMailLink(link) {
+        link.dataset.action = 'mail';
+        keepMailtoCurrent(link, () => mailto(formData()));
+    }
+
+    const check = mount($('[data-human-check]'), { form: el.form, lang, onMailLink: wireMailLink });
+
+    // During the wait the backend asked for (this dialog or the contact form)
+    // the button counts down and the wait message shows; at zero both go. Runs
+    // on while the dialog is closed, because the limit does too. holdButton
+    // comes first, so at zero the button is free again when check.clear() may
+    // have to move the focus to it.
     const hold = holdButton(el.submit, t.waiting, buttonLabel);
     onWait({
-        start() {
-            el.errorText.textContent = t.wait;
-            el.error.classList.remove('hidden');
-        },
+        start: showWait,
         tick() {},
         done() {
-            el.error.classList.add('hidden');
+            hideError();
+            check.clear();
             // While a request of this dialog is still open, its result speaks next.
             if (!sending) announce(t.ready);
         },
@@ -700,31 +771,59 @@
         // The form is novalidate so the browser does not add its own hover
         // tooltips to invalid fields; this shows the usual warning instead.
         if (!el.form.reportValidity()) return;
-        const data = formData();
         el.error.classList.add('hidden');
+        if (!canSend) {
+            showError(t.error);
+            return;
+        }
+        if (check.refuse()) return;
+        const data = formData();
+        const current = request;
+        const refocus = keepFocus(el.submit);
         setSending(true);
         const result = await send({
             subject: `Call request${topicNote()} from ${data.name}`,
             message: teamLines(data).join('\n'),
             senderEmail: data.email,
             website: data.website,
+            humanCheckToken: check.token(),
         });
+        if (current !== request) {
+            // Too late for this request, but a wait applies to the visitor.
+            if (result.retryAfter) startWait(result.retryAfter, result.status);
+            return;
+        }
         setSending(false);
         if (result.status === 'sent') {
             finish(false, data);
             return;
         }
-        if (result.status === 'busy' && result.retryAfter) {
-            startWait(result.retryAfter);
-            return;
-        }
-        // A wait the contact form started while this request ran keeps its message.
-        if (waiting()) return;
-        // 'tooLong' cannot happen today (the fields keep the request below the
-        // backend's limit); handled so a longer field or a lower limit still
-        // gets a clear message.
-        el.errorText.textContent = result.status === 'busy' ? t.busy : result.status === 'tooLong' ? t.tooLong(result.over) : t.error;
-        el.error.classList.remove('hidden');
+        // A token works once, and also a request that timed out may have used it.
+        // Only a request that was too long never left the page.
+        if (result.status !== 'tooLong') check.reset();
+        // A wait, new or started by the contact form while this request ran,
+        // keeps its message rather than the one for this request.
+        if (result.retryAfter) startWait(result.retryAfter, result.status);
+        else if (!waiting()) showResult(result);
+        refocus(() => focusNext(result.status));
+    }
+
+    // Where the focus goes after an answer: to the box, which has to be ticked
+    // again. A message that was too long keeps its check. Without a box, to what
+    // can be used now: the button, or the error's email link while it counts down.
+    function focusNext(status) {
+        if (status === 'tooLong') el.submit.focus();
+        else if (!check.focus()) (waiting() ? el.errorMail : el.submit).focus();
+    }
+
+    // An answer without a countdown: the check's own line, or the error box.
+    // 'tooLong' cannot happen today (the fields keep the request below the
+    // backend's limit); handled so a longer field or a lower limit still
+    // gets a clear message.
+    function showResult({ status, over }) {
+        const line = answerLine(status, false);
+        if (line && check.show(line)) return;
+        showError(status === 'busy' ? t.busy : status === 'tooLong' ? t.tooLong(over) : t.error);
     }
 
     // ---- Events -------------------------------------------------------------
@@ -782,9 +881,11 @@
             focusHeading();
         } else if (action === 'mail') {
             // The link opened the email program (its href is kept current by
-            // keepMailtoCurrent below); show the matching confirmation.
+            // wireMailLink above); show the matching confirmation.
             const data = formData();
-            setTimeout(() => finish(true, data), 0);
+            const current = request;
+            // Not when the answer to an open request finished it just before.
+            setTimeout(() => { if (current === request) finish(true, data); }, 0);
         }
     });
 
@@ -799,9 +900,7 @@
 
     el.form.addEventListener('submit', submit);
 
-    // The email link always carries the request as it reads now, times and
-    // details changed after the error included.
-    keepMailtoCurrent(el.errorMail, () => mailto(formData()));
+    wireMailLink(el.errorMail);
 
     // A short message instead of the browser's detailed one ("Please include an '@' ...").
     // Rechecked on every keystroke, because the browser keeps an open warning
