@@ -9,6 +9,17 @@
     a[href^="mailto:"] { white-space: nowrap; }
 }
 
+/* A word longer than its line ("Geschäftsbedingungen" in a heading on a 320 px phone, a long
+   compound in running text at 280 px) breaks instead of running past the screen edge and making the
+   whole page scroll sideways. break-word only acts on a word that cannot fit, and unlike anywhere it
+   leaves table column widths alone. The long heading words known to need it carry a soft hyphen
+   (&shy;) where they should split, so they break as "Geschäfts-bedingungen". Not hyphens: auto: in
+   Chrome it also reflows balanced headings that fit (the pricing h1 went from two lines to three at
+   360 px). */
+@media screen {
+    body { overflow-wrap: break-word; }
+}
+
 /* Phones and tablets: balanced headings, so a last word never stands alone on its line.
    Not from lg on, where the desktop line breaks stay as they were. */
 @media screen and (max-width: 1023px) {

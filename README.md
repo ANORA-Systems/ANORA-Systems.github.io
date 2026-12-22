@@ -1,6 +1,6 @@
 # anora-systems.com
 
-The public website of ANORA Systems. A small Python script (standard library only) builds it into plain HTML and CSS; GitHub Actions builds `main` and publishes it with GitHub Pages. There is no Node, no npm and no framework.
+The public website of ANORA Systems. A small Python script (standard library only) builds it into plain HTML and CSS; GitHub Actions builds `main` and publishes it with GitHub Pages. There is no npm and no framework; Node runs only the script tests (see Tests).
 
 ## Build and preview
 
@@ -76,6 +76,8 @@ To run them by hand, from the repo root, with no dependencies to install:
 python -m unittest discover -s _tests -v   # Python 3.9+: builds the site, then checks it
 node --test                                # Node 20+: call scheduler slots, contact sending, language switch
 ```
+
+`package.json` is not an npm project. It only tells Node to read `js/*.js` and the tests as CommonJS, so `node --test` does not depend on a `package.json` in a folder above the repo (one there with `"type": "module"` made every test fail with "require is not defined in ES module scope"). The build does not publish it; keep it.
 
 | Test | Checks |
 |---|---|
