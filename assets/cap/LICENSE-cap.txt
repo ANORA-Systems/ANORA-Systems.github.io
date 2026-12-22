@@ -1,5 +1,5 @@
-The human check at the SpecScout sign-up is Cap (https://trycap.dev). The search app and the
-dashboard serve these components of it:
+The human check at the SpecScout sign-up and in the forms of anora-systems.com is Cap
+(https://trycap.dev). The website, the search app and the dashboard serve these components of it:
 
   @cap.js/widget 0.1.67   the widget (cap.min.js)
   @cap.js/wasm 0.0.8      its WebAssembly module cap_wasm_bg.wasm
